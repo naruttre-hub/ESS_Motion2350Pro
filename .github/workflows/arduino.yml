@@ -1,0 +1,21 @@
+name: Compile classroom examples
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  board-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install board and motor driver
+        run: |
+          index=https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json
+          arduino-cli core update-index --additional-urls "$index"
+          arduino-cli core install rp2040:rp2040 --additional-urls "$index"
+          arduino-cli lib install "Cytron Motor Drivers Library"
+      - name: Build all 13 examples on Cytron Motion 2350 Pro
+        run: |
+          for sketch in examples/*; do
+            arduino-cli compile --fqbn rp2040:rp2040:cytron_motion_2350_pro --library "$PWD" "$sketch"
+          done
