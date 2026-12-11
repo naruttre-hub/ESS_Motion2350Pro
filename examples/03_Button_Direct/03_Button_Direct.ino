@@ -1,8 +1,7 @@
 #include <ESS_Motion2350Pro.h>
 
 void setup() {
-  motionBegin();  // เตรียมบอร์ดครั้งเดียว
-  pinMode(20, INPUT_PULLUP);
+  motionBegin();  // เตรียมบอร์ดและตั้งค่าปุ่ม GP20 ครั้งเดียว
   pinMode(0, OUTPUT);
 }
 
