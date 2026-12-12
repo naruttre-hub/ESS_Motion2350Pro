@@ -5,7 +5,6 @@ void setup() {
   setDrive2WD(M1, M2);  // รถตัวอย่างใช้ล้อซ้ายและขวา
   setMotor(M1, 0);
   setMotor(M2, 0);
-  pinMode(20, INPUT_PULLUP);
 }
 void loop() {
   if (digitalRead(20) == LOW) {
