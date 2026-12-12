@@ -1,30 +1,53 @@
 # ESS_Motion2350Pro
 
-ไลบรารีควบคุมหุ่นยนต์สำหรับบอร์ด Cytron MOTION 2350 Pro รุ่น 0.1.0 สำหรับบทเรียน 00–10
+ไลบรารีควบคุมหุ่นยนต์สำหรับบอร์ด Cytron MOTION 2350 Pro รุ่น 0.1.0 ใช้เป็นฐานสำหรับบทเรียน 00–10
 
-ติดตั้งแพ็กเกจบอร์ด Raspberry Pi Pico/RP2040/RP2350 ของ Earle Philhower ใน Boards Manager แล้วเลือก Cytron Motion 2350 Pro เมื่อลงทะเบียน Arduino Library Manager สำเร็จ ให้ค้นหา ESS_Motion2350Pro กด Install และยอมรับการติดตั้ง Cytron Motor Drivers Library พร้อมกัน ระหว่างรอดัชนี Arduino ให้ติดตั้งไดรเวอร์มอเตอร์ผ่าน Library Manager แล้วใช้ Sketch → Include Library → Add .ZIP Library กับ ZIP ของรุ่นนี้
+## การติดตั้ง
 
-ทุกตัวอย่างใช้ header เดียว เปิดได้จาก File → Examples → ESS_Motion2350Pro
+1. ติดตั้งแพ็กเกจบอร์ด Raspberry Pi Pico/RP2040/RP2350 ของ Earle Philhower ใน Boards Manager
+2. เลือกบอร์ด Cytron MOTION 2350 Pro
+3. ติดตั้ง ESS_Motion2350Pro ผ่าน Arduino Library Manager และยอมรับการติดตั้ง Cytron Motor Drivers Library ซึ่งเป็น dependency
+4. เปิดตัวอย่างได้จาก File → Examples → ESS_Motion2350Pro
+
+ระหว่างรอการเผยแพร่หรืออัปเดตดัชนี Arduino สามารถติดตั้ง Cytron Motor Drivers Library ผ่าน Library Manager และติดตั้ง ZIP ของไลบรารีนี้ผ่าน Sketch → Include Library → Add .ZIP Library ได้
+
+## ตัวอย่างเริ่มต้น
+
+ทุกตัวอย่างใช้ header สาธารณะเพียงไฟล์เดียว
 
 ```cpp
 #include <ESS_Motion2350Pro.h>
 
 void setup() {
-  motionBegin();          // เตรียมปุ่ม ADC และหยุดมอเตอร์
-  setDrive2WD(M1, M2);    // รถสองล้อ ซ้ายก่อนขวา
+  motionBegin();          // เตรียมปุ่ม GP20/GP21, ADC และหยุดมอเตอร์
+  setDrive2WD(M1, M2);    // รถสองล้อ: ซ้ายก่อนขวา
 }
 
 void loop() {
-  waitSW_20();                       // รอกดและปล่อยปุ่ม
+  waitSW_20();                       // รอกดและปล่อยปุ่ม GP20
   moveForward_time(120, 130, 1000);  // เดินหน้า 1 วินาทีแล้วหยุด
 }
 ```
 
-รถสี่ล้อใช้ผังเริ่มต้น M1 ซ้ายหน้า M2 ขวาหน้า M3 ซ้ายหลัง M4 ขวาหลัง\n\n### Drive Trim: คำสั่งใดนำค่าชดเชยไปใช้\n\n- `setDriveTrim(left, right)` บันทึกค่าชดเชยของฝั่งซ้ายและขวาเท่านั้น ไม่ได้สั่งให้มอเตอร์หมุน\n- คำสั่งที่รับความเร็วค่าเดียว เช่น `moveForward(speed)` และ `moveForward_time(speed, time_ms)` นำค่า Trim ไปบวกกับกำลังของแต่ละฝั่งก่อนส่งให้มอเตอร์\n- คำสั่งที่รับความเร็วซ้ายและขวาแยกกัน เช่น `moveForward(leftSpeed, rightSpeed)` และ `moveForward_time(leftSpeed, rightSpeed, time_ms)` ใช้ค่าที่กำหนดโดยตรง ไม่ใช้ Trim\n- ตัวอย่าง: ตั้ง `setDriveTrim(-5,  0)` แล้วเรียก `moveForward_time(150, 1000)` จะส่งกำลัง (145, 150) ส่วน `moveForward_time(150, 150, 1000)` จะส่งกำลัง (150, 150)\n- `motionBegin()` เตรียมปุ่ม GP20/GP21 เป็น `INPUT_PULLUP` อยู่แล้ว ตัวอย่างที่ใช้ `waitSW_20()` ไม่ต้องตั้ง `pinMode(20, INPUT_PULLUP)` ซ้ำ\n\nในบท 09–10 วัดค่าพื้นจริงแล้วแก้ threshold ของแต่ละขาก่อนเริ่มวิ่ง
+รถสี่ล้อใช้ผังเริ่มต้น M1 ซ้ายหน้า, M2 ขวาหน้า, M3 ซ้ายหลัง และ M4 ขวาหลัง
 
-- [คำสั่งที่มี implementation ในรุ่นนี้](src/ESS_Motion2350Pro.h)
+## Drive Trim
+
+- `setDriveTrim(left, right)` บันทึกค่าชดเชยของฝั่งซ้ายและขวาเท่านั้น ไม่ได้สั่งให้มอเตอร์หมุน
+- คำสั่งที่รับความเร็วค่าเดียว เช่น `moveForward(speed)` และ `moveForward_time(speed, time_ms)` นำค่า Trim ไปบวกกับกำลังของแต่ละฝั่งก่อนส่งให้มอเตอร์
+- คำสั่งที่รับความเร็วซ้ายและขวาแยกกัน เช่น `moveForward(leftSpeed, rightSpeed)` และ `moveForward_time(leftSpeed, rightSpeed, time_ms)` ใช้ค่าที่กำหนดโดยตรง ไม่ใช้ Trim
+- ตัวอย่าง: ตั้ง `setDriveTrim(-5, 0)` แล้วเรียก `moveForward_time(150, 1000)` จะส่งกำลัง (145, 150) ส่วน `moveForward_time(150, 150, 1000)` จะส่งกำลัง (150, 150)
+- `motionBegin()` ตั้ง GP20/GP21 เป็น `INPUT_PULLUP` อยู่แล้ว ตัวอย่างที่ใช้ `waitSW_20()` หรืออ่านปุ่ม GP20/GP21 โดยตรงไม่ต้องตั้ง `pinMode(..., INPUT_PULLUP)` ซ้ำ
+
+ในบท 09–10 ให้วัดค่าพื้นจริงและปรับ threshold ของเซนเซอร์แต่ละขาก่อนเริ่มวิ่ง
+
+## สถานะ API
+
+- [Header ที่ประกาศ API ของรุ่น 0.1.0](src/ESS_Motion2350Pro.h)
 - [ตัวอย่างใช้ ESS](examples) และ [ตัวอย่างต้นฉบับสำหรับฝึกเขียนฟังก์ชันเอง](lessons)
-- [แผนระยะถัดไป 483/575 รูปแบบ](docs/ESS_Motion2350Pro_API_Registry.md)
-- [รายงานตรวจสเก็ตช์ต้นฉบับ](docs/Lesson_Compatibility.md)
+- [ทะเบียน API และแผน 483/575 รูปแบบ](docs/ESS_Motion2350Pro_API_Registry.md)
+- [รายงานตรวจความเข้ากันได้ของบทเรียน](docs/Lesson_Compatibility.md)
 
-สถานะการทดลองบนฮาร์ดแวร์ของรุ่นนี้ยังรอผลจากบอร์ดจริง
+ทะเบียน API เป็นแผนการออกแบบสำหรับรุ่นถัดไป ไม่ได้หมายความว่าทุกรูปแบบมี implementation ในรุ่น 0.1.0 แล้ว ให้ยึด declaration ใน header และซอร์สที่เผยแพร่เป็นรายการคำสั่งที่ใช้งานได้จริง
+
+สถานะการทดสอบฮาร์ดแวร์ของรุ่นนี้ยังรอผลยืนยันจากบอร์ดจริง
