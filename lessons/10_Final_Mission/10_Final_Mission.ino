@@ -1,84 +1,52 @@
-#include <CytronMotorDriver.h>
-CytronMD M1(PWM_PWM, 8, 9);
-CytronMD M2(PWM_PWM, 10, 11);
-#include <Servo.h>
-Servo myServo;
-const int readyAngle = 45;
-const int kickAngle = 135;
+/*
+  ESS_Motion2350Pro — Lesson 10: Final Mission
+  ภารกิจ: กดปุ่มเริ่ม -> เคลื่อนที่จนพบเส้นดำ -> หยุด
+  หมายเหตุ: ต้องปรับ leftThreshold/rightThreshold จากผลวัดจริงก่อนใช้งาน
+*/
+#include <ESS_Motion2350Pro.h>
 
-void kickCube() {
-  myServo.write(kickAngle);
-  delay(500);
-  myServo.write(readyAngle);
-  delay(500);
-}
-const int buttonPin = 20;
-
-void waitSW_20() {
-  while (true) {
-    while (digitalRead(buttonPin) == HIGH) delay(5);
-    delay(20);
-    if (digitalRead(buttonPin) == LOW) break;
-  }
-  while (true) {
-    while (digitalRead(buttonPin) == LOW) delay(5);
-    delay(20);
-    if (digitalRead(buttonPin) == HIGH) break;
-  }
-}
-void stopMotors() {
-  M1.setSpeed(0);
-  M2.setSpeed(0);
-}
-const int leftSensorPin = 26;
-const int rightSensorPin = 27;
-// แก้เกณฑ์จากผลทดลองบท 05 ก่อนวิ่ง
-const int leftThreshold = -1;
-const int rightThreshold = -1;
-// true เมื่อค่าพื้นดำต่ำกว่าพื้นขาว
+const int leftThreshold = -1;   // ใส่ค่า threshold จริงจากบท 05 (0-4095)
+const int rightThreshold = -1;  // ใส่ค่า threshold จริงจากบท 05 (0-4095)
 const bool leftBlackIsLow = true;
 const bool rightBlackIsLow = true;
 
 bool calibrationReady() {
-  return leftThreshold >= 0 && leftThreshold <= 4095
-      && rightThreshold >= 0 && rightThreshold <= 4095;
+  return leftThreshold >= 0 && leftThreshold <= 4095 &&
+         rightThreshold >= 0 && rightThreshold <= 4095;
 }
 
-bool isBlack(int pin, int threshold, bool blackIsLow) {
-  int value = analogRead(pin);
+bool isBlack(int value, int threshold, bool blackIsLow) {
   return blackIsLow ? value <= threshold : value >= threshold;
 }
 
 bool moveUntilBlack(int leftSpeed, int rightSpeed) {
   stopMotors();
   if (!calibrationReady()) return false;
-  unsigned long start = millis();
-  M1.setSpeed(constrain(leftSpeed, 0, 255));
-  M2.setSpeed(constrain(rightSpeed, 0, 255));
+
+  const unsigned long start = millis();
+  drive(constrain(leftSpeed, 0, 255), constrain(rightSpeed, 0, 255));
+
   while (millis() - start < 3000UL) {
-    bool left = isBlack(leftSensorPin, leftThreshold, leftBlackIsLow);
-    bool right = isBlack(rightSensorPin, rightThreshold, rightBlackIsLow);
+    const bool left = isBlack(lineReadLeft(), leftThreshold, leftBlackIsLow);
+    const bool right = isBlack(lineReadRight(), rightThreshold, rightBlackIsLow);
     if (left || right) {
       stopMotors();
       return true;
     }
     delay(5);
   }
-  stopMotors();
+
+  stopMotors(); // Timeout: ไม่พบเส้นภายใน 3 วินาที
   return false;
 }
 
 void setup() {
-  stopMotors();
-  pinMode(buttonPin, INPUT_PULLUP);
-  analogReadResolution(12);
-  myServo.attach(7);
-  myServo.write(readyAngle);
+  motionBegin();
+  setDrive2WD(M1, M2); // รถ 2 ล้อ: M1 ซ้าย, M2 ขวา
 }
+
 void loop() {
-  waitSW_20();
-  if (moveUntilBlack(100, 100)) {
-    kickCube();
-  }
+  waitSW_20(); // ต้องกดและปล่อยปุ่ม GP20
+  moveUntilBlack(100, 100);
   stopMotors();
 }
