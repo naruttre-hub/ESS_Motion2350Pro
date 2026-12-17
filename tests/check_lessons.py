@@ -15,7 +15,7 @@ for row in registry.splitlines():
         api[name, types] = key
 assert len(api) == 575
 files = sorted((ROOT / "lessons").glob("*/*.ino"))
-assert len(files) == 13
+assert len(files) == 14
 print("| สเก็ตช์ | ฟังก์ชันที่ตรงกับทะเบียน | ชื่อตัวแปรตรงกับช่องขับ |")
 print("|---|---|---|")
 for file in files:
