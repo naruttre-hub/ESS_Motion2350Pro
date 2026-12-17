@@ -1,25 +1,54 @@
-| สเก็ตช์ | ฟังก์ชันที่ตรงกับทะเบียน | ชื่อตัวแปรตรงกับช่องขับ |
+# รายงานตรวจความเข้ากันได้ของบทเรียน ESS_Motion2350Pro
+
+ขอบเขตตรวจ: lessons 00–11, header สาธารณะรุ่น 0.1.0 และ implementation ใน src/
+วันที่ตรวจ: 17 ธันวาคม 2569
+
+## หลักการตรวจ
+- บทเรียน 00–05 สอนพื้นฐาน Arduino และการสร้างความเข้าใจด้วยคำสั่งพื้นฐาน จึงไม่จำเป็นต้องเรียก API ของไลบรารีทุกบท
+- บท 04 สร้าง waitSW_20() เองเพื่อสอนการเขียนฟังก์ชัน ไม่ควร include ESS_Motion2350Pro.h ในสเก็ตช์นี้ เพราะจะเกิดชื่อฟังก์ชันซ้ำ
+- บท 06–11 เป็นช่วงฝึกใช้และบูรณาการ โดยต้องใช้ API ตาม header เมื่อนำความสามารถของไลบรารีมาใช้
+- ตรวจชื่อฟังก์ชันและชนิดพารามิเตอร์กับ src/ESS_Motion2350Pro.h; การตรวจซอร์สไม่ทดแทนการ Compile และทดสอบฮาร์ดแวร์
+
+## ตารางบทเรียน
+
+| บท | เป้าหมาย | รูปแบบการใช้ไลบรารี / API | ผลตรวจเอกสาร |
+|---|---|---|---|
+| 00 Verify | โครงสร้าง setup/loop | ไม่ใช้ API | ผ่านตามวัตถุประสงค์ |
+| 01 Blink | Digital Output | ไม่ใช้ API | ผ่านตามวัตถุประสงค์ |
+| 01 Blink Variables | ตัวแปรและชื่อขา | ไม่ใช้ API | ผ่านตามวัตถุประสงค์ |
+| 02 Motor Test | ทดสอบมอเตอร์ด้วย Cytron driver โดยตรง | Cytron Motor Drivers Library เพื่อสอนระดับล่าง | ต้องยืนยันทิศมอเตอร์บนบอร์ดจริง |
+| 03 Button Direct | อ่านปุ่มโดยตรง | ไม่ใช้ API | ผ่านตามวัตถุประสงค์ |
+| 03 Button Variables | ใช้ตัวแปรแทนขา | ไม่ใช้ API | ผ่านตามวัตถุประสงค์ |
+| 04 Function Wait | สร้างฟังก์ชันรอปุ่มด้วยตนเอง | สร้าง waitSW_20() ในสเก็ตช์ | ห้าม include ไลบรารีที่มีชื่อฟังก์ชันซ้ำ |
+| 05 Analog | อ่าน ADC และเก็บค่า Calibration | analogRead(), analogReadResolution(12) | เพิ่มขั้นตอนวัดพื้นขาว/ดำและส่งค่าต่อบท 09–11 |
+| 06 Movement | เดินหน้า ถอยหลัง เลี้ยว และ Drive Trim | ตัวอย่างระดับล่าง; ต้องเทียบกับตัวอย่าง ESS ใน examples | ต้องตรวจความสอดคล้องก่อนสอนใช้ API |
+| 07 Servo | ควบคุม Servo | Servo.h เพื่อสอนพื้นฐาน | ต้องตรวจ dependency กับ Arduino-Pico Core |
+| 08 Integrate | รวมมอเตอร์ ปุ่ม และ Servo | ตัวอย่างพื้นฐานระดับล่าง | ต้องเทียบกับ examples |
+| 09 Stop Black Line | อ่านเซนเซอร์และหยุดที่เส้นดำ | ตัวอย่างระดับล่าง; examples เป็นจุดเทียบ ESS API | ต้อง Compile ทั้งคู่และทดสอบจริง |
+| 10 Final Mission | เคลื่อนที่จนพบเส้นดำ | motionBegin, setDrive2WD, waitSW_20, lineReadLeft, lineReadRight, drive, stopMotors | ใช้ API ที่ประกาศใน header |
+| 11 Final Integrated Project | รวมปุ่ม มอเตอร์ เซนเซอร์ และ Servo | motionBegin, setDrive2WD, waitSW_20, lineReadLeft, lineReadRight, drive, stopMotors, servoAttach, servoWrite | ใช้ API ที่ประกาศใน header; มี Calibration guard และ Timeout |
+
+## ตรวจ API ของบท 10–11 กับ Header
+
+| API | Declaration ใน header | การใช้งาน |
 |---|---|---|
-| 00_Verify | — | — |
-| 01_Blink | — | — |
-| 01_Blink_Variables | — | — |
-| 02_Motor_Test | — | M1, M2 |
-| 03_Button_Direct | — | — |
-| 03_Button_Variables | — | — |
-| 04_Function_Wait | SW-01 waitSW_20 | — |
-| 05_Analog | — | — |
-| 06_Movement | SW-01 waitSW_20, DR-06 stopMotors, DR-05 moveForward_time, DR-10 moveBackward_time, DR-13 turnLeft_time, DR-15 turnRight_time, DR-17 pivotLeft_time, DR-19 pivotRight_time, DR-04 moveForward_time | M1, M2 |
-| 07_Servo | SW-01 waitSW_20 | — |
-| 08_Integrate | SW-01 waitSW_20, DR-06 stopMotors, DR-05 moveForward_time | M1, M2 |
-| 09_Stop_Black_Line | SW-01 waitSW_20, DR-06 stopMotors | M1, M2 |
-| 10_Final_Mission | SW-01 waitSW_20, DR-06 stopMotors | M1, M2 |
+| motionBegin | void motionBegin() | เริ่มระบบ |
+| setDrive2WD | void setDrive2WD(MotorChannel left, MotorChannel right) | กำหนด M1 ซ้าย M2 ขวา |
+| waitSW_20 | void waitSW_20() | รอกดและปล่อย GP20 |
+| lineReadLeft | int lineReadLeft() | อ่าน GP26 |
+| lineReadRight | int lineReadRight() | อ่าน GP27 |
+| drive | void drive(int leftPower, int rightPower) | สั่งกำลังซ้าย/ขวา |
+| stopMotors | void stopMotors() | หยุดชุดขับ |
+| servoAttach | void servoAttach(int pin) | เริ่ม Servo |
+| servoWrite | void servoWrite(int pin, int angle) | สั่งมุม Servo |
 
-ตรวจจากไฟล์จริง 13 สเก็ตช์ในบท 00–10 คอลัมน์กลางเทียบทั้งชื่อและชนิดพารามิเตอร์ ปัญหาชื่อซ้ำจะเกิดเมื่อย้ายไปใช้ header หรือ implementation ของ ESS พร้อมกับนิยามเดิม
+## ประเด็นที่ต้องทดสอบ
+1. Compile บทเรียนทุกไฟล์ด้วย FQBN rp2040:rp2040:cytron_motion_2350_pro
+2. ยืนยันว่าไลบรารี Servo ที่มากับ Arduino-Pico Core ใช้ได้กับบอร์ดและเวอร์ชัน Core ที่ CI ติดตั้ง
+3. ทดสอบผัง M1 ซ้าย / M2 ขวา และทิศทางบวก/ลบบนบอร์ดจริง
+4. ทดสอบการหยุดมอเตอร์เมื่อพบเส้นและเมื่อ Timeout
+5. ทดสอบ Servo GP7 ที่มุม 45/135 องศา พร้อมตรวจแหล่งจ่ายไฟ
+6. วัดค่าเซนเซอร์บนพื้นจริงและยืนยัน threshold กับขั้วสัญญาณแยกซ้าย/ขวา
 
-บท 04 คงไว้สำหรับฝึกสร้าง waitSW_20 เอง บท 06 ฉบับใช้ ESS ต้องนำ 9 นิยามที่ตรงกันออก และตั้ง trim ซ้าย −5 ขวา 0 เมื่อสาธิต overload แบบกำลังเดียว บท 02, 06, 08, 09, 10 มีตัวแปรไดรเวอร์ M1/M2 ในฉบับใหม่ใช้ชื่อเหล่านี้เป็นช่องมอเตอร์ และตั้งรถเป็น 2WD เพื่อให้การเคลื่อนที่ตรงกับต้นฉบับ
-
-บท 09 และ 10 ใช้เกณฑ์เริ่มต้น −1 เพื่อรอผู้ใช้ปรับเทียบ อ่านขั้วดำแยกสองฝั่งและมีเวลาขับสูงสุด 3000 ms ตัวอย่างเดิมหยุดเมื่อฝั่งใดฝั่งหนึ่งพบดำ บท 10 สั่งเซอร์โวเมื่อพบเส้นเท่านั้น ร่าง API ที่มีเพียง lineSetBlackHigh(bool) ยังตั้งขั้วสองฝั่งต่างกันไม่ได้ ในการย้ายตัวอย่างให้รักษา isBlack ของบทเรียนไว้จนกว่าจะตกลง API รองรับเซนเซอร์คนละขั้ว
-
-สเก็ตช์มอเตอร์ทั้งหมดที่ตรวจใช้ PWM_PWM กับ GP8/9 และ GP10/11 ต้องยืนยันทิศและพฤติกรรมหยุดบนบอร์ดจริงก่อนเผยแพร่รุ่นติดตั้ง บท 07, 08 และ 10 คงขาเซอร์โว GP7 และมุม 45/135 องศา
-
-สถานะการทดสอบ ตรวจซอร์สสำเร็จ ยังไม่มีผลคอมไพล์ Arduino-Pico หรือทดสอบบนบอร์ดจริงในรอบนี้
+## สถานะรับรอง
+การตรวจเอกสารและชื่อ API เป็นการตรวจระดับ Source Review เท่านั้น ห้ามระบุว่า Compile ผ่านหรือ Hardware ผ่านจนกว่าจะมีผลจาก GitHub Actions และการทดสอบบอร์ดจริง

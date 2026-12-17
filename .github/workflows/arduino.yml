@@ -1,21 +1,53 @@
-name: Compile classroom examples
-on: [push, workflow_dispatch]
+name: Compile Arduino examples and lessons
+
+on:
+  push:
+  workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   board-build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: arduino/setup-arduino-cli@v2
-      - name: Install board and motor driver
+
+      - name: Install Arduino-Pico core and motor driver dependency
         run: |
-          index=https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json
+          set -euo pipefail
+          index="https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json"
           arduino-cli core update-index --additional-urls "$index"
           arduino-cli core install rp2040:rp2040 --additional-urls "$index"
           arduino-cli lib install "Cytron Motor Drivers Library"
-      - name: Build all 13 examples on Cytron Motion 2350 Pro
+
+      - name: Compile every example and lesson sketch
+        shell: bash
         run: |
-          for sketch in examples/*; do
-            arduino-cli compile --fqbn rp2040:rp2040:cytron_motion_2350_pro --library "$PWD" "$sketch"
+          set -euo pipefail
+          fqbn="rp2040:rp2040:cytron_motion_2350_pro"
+          count=0
+
+          for group in examples lessons; do
+            if [[ ! -d "$group" ]]; then
+              echo "::error::Missing directory: $group"
+              exit 1
+            fi
+
+            while IFS= read -r -d '' sketch_file; do
+              sketch_dir="$(dirname "$sketch_file")"
+              echo "::group::Compile $sketch_file"
+              arduino-cli compile --fqbn "$fqbn" --library "$PWD" "$sketch_dir"
+              echo "::endgroup::"
+              count=$((count + 1))
+            done < <(find "$group" -mindepth 2 -maxdepth 2 -type f -name '*.ino' -print0 | sort -z)
           done
+
+          if [[ "$count" -eq 0 ]]; then
+            echo "::error::No sketches were found"
+            exit 1
+          fi
+
+          echo "Successfully compiled $count sketches."

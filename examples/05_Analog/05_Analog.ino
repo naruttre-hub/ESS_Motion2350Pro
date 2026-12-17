@@ -6,7 +6,6 @@ const int sensorPin2 = 27;
 void setup() {
   motionBegin();  // เตรียมบอร์ดครั้งเดียว
   Serial.begin(115200);
-  analogReadResolution(12);
 }
 
 void loop() {

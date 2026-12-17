@@ -1,7 +1,5 @@
 #include <ESS_Motion2350Pro.h>
 
-const int buttonPin = 20;
-
 const int leftSensorPin = 26;
 const int rightSensorPin = 27;
 // แก้เกณฑ์จากผลทดลองบท 05 ก่อนวิ่ง
@@ -43,8 +41,6 @@ bool moveUntilBlack(int leftSpeed, int rightSpeed) {
 void setup() {
   motionBegin();  // เตรียมบอร์ดครั้งเดียว
   setDrive2WD(M1, M2);  // รถตัวอย่างใช้ล้อซ้ายและขวา
-  pinMode(buttonPin, INPUT_PULLUP);
-  analogReadResolution(12);
   stopMotors();
 }
 void loop() {
