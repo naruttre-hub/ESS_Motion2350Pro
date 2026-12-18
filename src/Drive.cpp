@@ -4,8 +4,6 @@
 namespace {
 MotorChannel wheels[] = {M1, M2, M3, M4};
 uint8_t wheelCount = 4;
-int leftTrim = 0;
-int rightTrim = 0;
 int driveLimit = 255;
 uint32_t driveRamp = 0;
 
@@ -61,13 +59,13 @@ void timedDrive(int left, int right, int duration) {
 }
 
 void driveDirection(int speed, int leftSign, int rightSign) {
-  drive(leftSign * forwardPower(speed, leftTrim),
-        rightSign * forwardPower(speed, rightTrim));
+  drive(leftSign * trimPreviewLeft(speed),
+        rightSign * trimPreviewRight(speed));
 }
 
 void timedDirection(int speed, int leftSign, int rightSign, int duration) {
-  timedDrive(leftSign * forwardPower(speed, leftTrim),
-             rightSign * forwardPower(speed, rightTrim), duration);
+  timedDrive(leftSign * trimPreviewLeft(speed),
+             rightSign * trimPreviewRight(speed), duration);
 }
 }
 
@@ -81,11 +79,6 @@ void setDrive4WD(MotorChannel fl, MotorChannel fr, MotorChannel rl, MotorChannel
   configureDrive(next, 4);
 }
 
-void setDriveTrim(int left, int right) {
-  leftTrim = boundedPower(left);
-  rightTrim = boundedPower(right);
-}
-
 void drive(int leftPower, int rightPower) {
   for (uint8_t i = 0; i < wheelCount; ++i) {
     setMotor(wheels[i], i % 2 == 0 ? leftPower : rightPower);
@@ -95,7 +88,7 @@ void drive(int leftPower, int rightPower) {
 void stopMotors() { drive(0, 0); }
 
 void moveForward(int speed) {
-  drive(forwardPower(speed, leftTrim), forwardPower(speed, rightTrim));
+  drive(trimPreviewLeft(speed), trimPreviewRight(speed));
 }
 
 void moveForward(int leftSpeed, int rightSpeed) {

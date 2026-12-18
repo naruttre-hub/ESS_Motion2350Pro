@@ -118,7 +118,7 @@ void ess_detail::configureDriveMotor(MotorChannel motor, int limit, uint32_t ram
   applyConstraints(motor, previousRamp);
 }
 
-void setMotor(MotorChannel motor, int power) {
+void ess_detail::setMotorUntrimmed(MotorChannel motor, int power) {
   if (!valid(motor)) return;
   MotorState& s = motors[motor];
   const int limit = effectiveLimit(motor);
@@ -133,6 +133,10 @@ void setMotor(MotorChannel motor, int power) {
   // A new command must take precedence over a stale pending ramp.
   // Do not advance the old target before applying the new command.
   if (target != s.target) retarget(motor, target, now);
+}
+
+void setMotor(MotorChannel motor, int power) {
+  ess_detail::setMotorUntrimmed(motor, trimMotorPreview(motor, power));
 }
 
 void setMotors(int p1, int p2, int p3, int p4) {
