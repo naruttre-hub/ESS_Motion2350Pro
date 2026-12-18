@@ -1,0 +1,35 @@
+name: Audit API Registry and Linkage
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  api-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify all 483 declarations and source definitions
+        run: python3 tests/check_api_registry.py --report /tmp/api-audit/report.md --sketch /tmp/API_Link_Probe/API_Link_Probe.ino
+      - name: Upload per-signature audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-registry-audit
+          path: /tmp/api-audit/report.md
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install Arduino-Pico core and dependencies
+        run: |
+          set -euo pipefail
+          index="https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json"
+          arduino-cli core update-index --additional-urls "$index"
+          arduino-cli core install rp2040:rp2040 --additional-urls "$index"
+          arduino-cli lib install "Cytron Motor Drivers Library"
+          arduino-cli lib install "Adafruit NeoPixel"
+      - name: Compile and link every public API overload
+        run: |
+          arduino-cli compile --fqbn rp2040:rp2040:cytron_motion_2350_pro --library "$PWD" /tmp/API_Link_Probe
