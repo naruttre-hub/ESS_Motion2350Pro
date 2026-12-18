@@ -20,11 +20,9 @@ void motionBegin() {
   stopMotors();
   pinMode(20, INPUT_PULLUP);
   pinMode(21, INPUT_PULLUP);
-  analogReadResolution(12);
+  adcSetResolution(12);
 }
 
 const char* motionVersion() { return "0.1.1"; }
 void waitSW_20() { waitButton(20); }
 void waitSW_21() { waitButton(21); }
-int lineReadLeft() { return analogRead(26); }
-int lineReadRight() { return analogRead(27); }
