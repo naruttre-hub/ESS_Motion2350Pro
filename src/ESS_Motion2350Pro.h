@@ -440,3 +440,77 @@ uint32_t mecanumGetRamp();
 int mecanumWheelTarget(MotorChannel motor);
 void mecanumUpdate();
 bool mecanumActive();
+
+// Timing (slots 0–7)
+void wait(uint32_t ms);
+void wait_us(uint32_t us);
+void timerStart(int slot);
+uint32_t timerRead(int slot);
+void timerReset(int slot);
+bool timerElapsed(int slot, uint32_t ms);
+
+// Onboard active-LOW buttons: GP20 and GP21.
+int readSW(int pin);
+bool isSWPressed(int pin);
+bool isSWReleased(int pin);
+void waitSW(int pin);
+void waitSWPress(int pin);
+void waitSWRelease(int pin);
+int waitAnySW();
+bool waitSWTimeout(int pin, uint32_t ms);
+void setSWDebounce(uint32_t ms);
+bool isSWClicked(int pin);
+bool isSWLongPressed(int pin, uint32_t ms);
+
+// Digital output: external active-HIGH LEDs on GP0–GP7.
+void ledOn(int pin);
+void ledOff(int pin);
+void ledToggle(int pin);
+void ledBlink(int pin, uint32_t ms);
+void ledBlink(int pin, uint32_t onMs, uint32_t offMs, int count);
+void ledWrite(int pin, bool on);
+bool ledState(int pin);
+void ledPulse(int pin, uint32_t ms);
+void ledBlinkStart(int pin, uint32_t onMs, uint32_t offMs);
+void ledBlinkStop(int pin);
+bool ledBlinkActive(int pin);
+void ledUpdate();
+void ledOnAll();
+void ledOffAll();
+
+// Onboard NeoPixel RGB LEDs, GP23, indices 0 and 1.
+void rgbSet(int index, int r, int g, int b);
+void rgbAll(int r, int g, int b);
+void rgbOff(int index);
+void rgbOffAll();
+void rgbBrightness(int percent);
+int rgbGetBrightness();
+uint32_t rgbGetColor(int index);
+void rgbFill(int first, int count, int r, int g, int b);
+void rgbClear();
+void rgbShow();
+void rgbSetPacked(int index, uint32_t color);
+void rgbBlink(int index, uint32_t color, uint32_t ms, int count);
+void rgbFade(int index, uint32_t color, uint32_t ms);
+void rgbRainbow(uint32_t ms);
+void rgbStatus(int status);
+
+// Onboard piezo buzzer, GP22.
+void beep();
+void beep(uint32_t hz, uint32_t ms);
+void buzzerOn();
+void buzzerOff();
+void buzzerTone(uint32_t hz);
+void buzzerTone(uint32_t hz, uint32_t ms);
+void buzzerSetFrequency(uint32_t hz);
+int buzzerFrequency();
+bool buzzerIsActive();
+void soundClick();
+void soundOK();
+void soundError();
+void soundStart();
+void soundFinish();
+void soundWarning();
+void soundNote(uint32_t hz, uint32_t ms);
+void soundRest(uint32_t ms);
+void soundRepeat(uint32_t hz, uint32_t onMs, uint32_t offMs, int count);

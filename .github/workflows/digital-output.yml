@@ -1,0 +1,19 @@
+name: Test digital output API
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simulated-gpio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and run simulated GPIO and clock tests
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror -Itests/digital_output_stubs -Isrc src/DigitalOutput.cpp tests/check_digital_output.cpp -o /tmp/ess-check-digital-output
+          /tmp/ess-check-digital-output

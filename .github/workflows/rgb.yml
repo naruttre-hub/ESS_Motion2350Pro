@@ -1,0 +1,19 @@
+name: Test RGB API
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simulated-neopixel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test RGB buffer and effects
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror -Itests/rgb_stubs -Isrc src/RGB.cpp tests/check_rgb.cpp -o /tmp/ess-check-rgb
+          /tmp/ess-check-rgb
