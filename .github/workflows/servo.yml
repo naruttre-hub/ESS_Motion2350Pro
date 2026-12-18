@@ -1,0 +1,19 @@
+name: Test Servo Motor API
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simulated-servo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test servo position, pulse and motion state
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror -Itests/servo_stubs -Isrc src/ServoControl.cpp tests/check_servo.cpp -o /tmp/ess-check-servo
+          /tmp/ess-check-servo
