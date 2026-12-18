@@ -25,6 +25,7 @@ jobs:
           arduino-cli core update-index --additional-urls "$index"
           arduino-cli core install rp2040:rp2040 --additional-urls "$index"
           arduino-cli lib install "Cytron Motor Drivers Library"
+          arduino-cli lib install "Adafruit NeoPixel"
 
       - name: Compile every example and lesson sketch
         shell: bash
