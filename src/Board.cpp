@@ -1,11 +1,6 @@
 #include "ESS_Motion2350Pro.h"
-#include <Servo.h>
 
 namespace {
-Servo servos[8];
-
-bool validServoPin(int pin) { return pin >= 0 && pin < 8; }
-
 void waitStable(int pin, int level) {
   unsigned long start = millis();
   while (true) {
@@ -33,19 +28,3 @@ void waitSW_20() { waitButton(20); }
 void waitSW_21() { waitButton(21); }
 int lineReadLeft() { return analogRead(26); }
 int lineReadRight() { return analogRead(27); }
-
-void servoAttach(int pin) {
-  if (validServoPin(pin) && !servos[pin].attached()) servos[pin].attach(pin, 1000, 2000);
-}
-
-bool servoAttached(int pin) {
-  return validServoPin(pin) && servos[pin].attached();
-}
-
-void servoWrite(int pin, int angle) {
-  if (servoAttached(pin)) servos[pin].write(constrain(angle, 0, 180));
-}
-
-void servoDetach(int pin) {
-  if (servoAttached(pin)) servos[pin].detach();
-}
