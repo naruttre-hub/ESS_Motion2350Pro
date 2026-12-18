@@ -1,5 +1,4 @@
 #include "ESS_Motion2350Pro.h"
-#include <CytronMotorDriver.h>
 
 namespace {
 MotorChannel wheels[] = {M1, M2, M3, M4};
@@ -33,7 +32,19 @@ void configureDrive(const MotorChannel* next, uint8_t count) {
 void timedDrive(int left, int right, int duration) {
   if (duration > 0 && (left || right)) {
     drive(left, right);
-    delay(duration);
+    const uint32_t started = static_cast<uint32_t>(millis());
+    bool ramping = false;
+    for (int i = 0; i < 4; ++i) {
+      if (motorIsRamping(static_cast<MotorChannel>(i))) ramping = true;
+    }
+    if (!ramping) {
+      delay(duration);
+    } else {
+      while (static_cast<uint32_t>(millis()) - started < static_cast<uint32_t>(duration)) {
+        motorUpdate();
+        delay(1);
+      }
+    }
   }
   stopMotors();
 }
@@ -42,15 +53,6 @@ void timedDirection(int speed, int leftSign, int rightSign, int duration) {
   timedDrive(leftSign * forwardPower(speed, leftTrim),
              rightSign * forwardPower(speed, rightTrim), duration);
 }
-}
-
-void setMotor(MotorChannel motor, int power) {
-  if (motor > M4) return;
-  static CytronMD drivers[] = {
-    {PWM_PWM, PIN_M1A, PIN_M1B}, {PWM_PWM, PIN_M2A, PIN_M2B},
-    {PWM_PWM, PIN_M3A, PIN_M3B}, {PWM_PWM, PIN_M4A, PIN_M4B}
-  };
-  drivers[motor].setSpeed(boundedPower(power));
 }
 
 void setDrive2WD(MotorChannel left, MotorChannel right) {
