@@ -1,5 +1,6 @@
 #include "ESS_Motion2350Pro.h"
 #include <cmath>
+#include "LineInternal.h"
 #include "AdcInternal.h"
 
 namespace {
@@ -310,3 +311,13 @@ void lineFollowStep(int speed,float gain) {
   drive(left,right);
 }
 void lineFollowStop() { stopMotors(); }
+
+bool ess_detail::lineSnapshot(int& mask,float& error) {
+  mask=0; error=0;
+  if(!thresholdsReady()) return false;
+  int v[2]; readPair(v);
+  bool l=classify(0,v[0]), r=classify(1,v[1]);
+  mask=(l?1:0)|(r?2:0);
+  error=strength(1,v[1])-strength(0,v[0]);
+  return true;
+}
