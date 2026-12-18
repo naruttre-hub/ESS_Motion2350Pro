@@ -1,0 +1,19 @@
+name: Test Analog and Line Sensor API
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simulated-adc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test ADC, calibration, line classification and steering
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror -Itests/analog_stubs -Isrc src/AnalogLine.cpp tests/check_analog_line.cpp -o /tmp/ess-check-analog
+          /tmp/ess-check-analog

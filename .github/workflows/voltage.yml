@@ -1,0 +1,16 @@
+name: Test Voltage and Battery API
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulated-voltage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test VIN conversion, validity, statistics and battery alerts
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror -Itests/voltage_stubs -Isrc src/Voltage.cpp tests/check_voltage.cpp -o /tmp/ess-check-voltage
+          /tmp/ess-check-voltage

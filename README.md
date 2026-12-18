@@ -51,3 +51,15 @@ void loop() {
 ทะเบียน API เป็นแผนการออกแบบสำหรับรุ่นถัดไป ไม่ได้หมายความว่าทุกรูปแบบมี implementation ในรุ่น 0.1.1 แล้ว ให้ยึด declaration ใน header และซอร์สที่เผยแพร่เป็นรายการคำสั่งที่ใช้งานได้จริง
 
 สถานะการทดสอบฮาร์ดแวร์ของรุ่นนี้ยังรอผลยืนยันจากบอร์ดจริง
+
+## Development — v0.2.0
+
+ชุดพัฒนาหมวดเวลาและตัวจับเวลา: [Timing API และข้อกำหนดทดสอบ](docs/v0.2.0_Timing.md) (ยังไม่ใช่ Release)
+
+## Integration branch — v0.2.0
+
+Branch นี้รวม Source Code ของ Batch 1–15 เพื่อทดสอบเท่านั้น ยังไม่ใช่ Release และยังคง version 0.1.1 จนถึงขั้นตอนปรับรุ่น
+
+ติดตั้ง Adafruit NeoPixel เพิ่มสำหรับการ Compile ชุดพัฒนา ห้ามใช้หลายโมดูลบน GPIO เดียวกันจนกว่าจะตรวจสอบ GPIO Ownership ครบถ้วน
+
+ดู [Phase A integration record](docs/v0.2.0_Integration_Phase_A.md) สำหรับสถานะและข้อจำกัด

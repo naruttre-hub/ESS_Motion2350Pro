@@ -1,0 +1,16 @@
+name: Test Motion Safety API
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulated-safety:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test fault latches, timeout, watchdog and log
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror -Itests/safety_stubs -Isrc src/Safety.cpp tests/check_safety.cpp -o /tmp/ess-check-safety
+          /tmp/ess-check-safety
