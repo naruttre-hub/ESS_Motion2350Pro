@@ -1,0 +1,34 @@
+name: Audit Function Names and Overloads
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  overload-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check names, overloads and legacy signatures
+        run: python3 tests/check_api_overloads.py --report /tmp/overload-audit/report.md --sketch-dir /tmp/API_Call_Probe
+      - name: Upload overload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-overload-audit
+          path: /tmp/overload-audit/report.md
+      - uses: arduino/setup-arduino-cli@v2
+      - name: Install Arduino-Pico core and dependencies
+        run: |
+          set -euo pipefail
+          index="https://github.com/earlephilhower/arduino-pico/releases/download/global/package_rp2040_index.json"
+          arduino-cli core update-index --additional-urls "$index"
+          arduino-cli core install rp2040:rp2040 --additional-urls "$index"
+          arduino-cli lib install "Cytron Motor Drivers Library"
+          arduino-cli lib install "Adafruit NeoPixel"
+      - name: Compile ordinary calls and both dependency include orders
+        run: arduino-cli compile --fqbn rp2040:rp2040:cytron_motion_2350_pro --library "$PWD" /tmp/API_Call_Probe
