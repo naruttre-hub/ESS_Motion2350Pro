@@ -1,4 +1,5 @@
 #include "ESS_Motion2350Pro.h"
+#include "PinUseInternal.h"
 #include <Servo.h>
 
 namespace {
@@ -97,7 +98,7 @@ void servoAttach(int pin) {
 }
 
 void servoAttach(int pin, int minUs, int maxUs) {
-  if (!validPin(pin) || channels[pin].attached() ||
+  if (!validPin(pin) || ess_detail::inputReserved(pin) || channels[pin].attached() ||
       !validPulseRange(minUs, maxUs)) return;
   ServoState& s = state[pin];
   s.minUs = minUs;
@@ -240,7 +241,7 @@ void servoHoldAll() {
 }
 
 void servo360Attach(int pin, int neutralUs) {
-  if (!validPin(pin) || channels[pin].attached() || !validNeutral(neutralUs)) return;
+  if (!validPin(pin) || ess_detail::inputReserved(pin) || channels[pin].attached() || !validNeutral(neutralUs)) return;
   ServoState& s = state[pin];
   s.continuous = true;
   s.moving = false;
