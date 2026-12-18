@@ -7,6 +7,7 @@ from check_api_registry import ROOT, REGISTRY, ROW, DECL, signature, strip_comme
 
 EXPECTED = 483
 EXPECTED_NAMES = 469
+EXPECTED_LEGACY = 25
 EXPECTED_OVERLOADS = {
     "ledBlink", "beep", "buzzerTone", "moveForward", "moveForward_time",
     "moveBackward", "moveBackward_time", "servoAttach", "inputWaitActive",
@@ -62,7 +63,7 @@ def main():
     # Exact public v0.1.1 interface, retained as a reviewed baseline.
     legacy_text = (ROOT / "tests/fixtures/v0.1.1_public_api.txt").read_text(encoding="utf-8")
     legacy = [signature(*parts) for parts in DECL.findall(legacy_text)]
-    if len(legacy) != 24:
+    if len(legacy) != EXPECTED_LEGACY:
         errors.append("Unexpected legacy baseline count")
     for sig in legacy:
         if header[sig] != 1:
