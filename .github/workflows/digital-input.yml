@@ -1,0 +1,23 @@
+name: Test Digital Input API
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simulated-input:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test input state, debounce, counter and timeout
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror -Itests/input_stubs -Isrc src/DigitalInput.cpp tests/check_digital_input.cpp -o /tmp/ess-check-input
+          /tmp/ess-check-input
+      - name: Test input and servo GPIO ownership
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror -Itests/input_stubs -Itests/servo_stubs -Isrc src/DigitalInput.cpp src/ServoControl.cpp tests/check_input_servo_ownership.cpp -o /tmp/ess-check-input-servo
+          /tmp/ess-check-input-servo
