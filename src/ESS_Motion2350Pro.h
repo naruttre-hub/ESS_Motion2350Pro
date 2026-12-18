@@ -28,3 +28,20 @@ void servoAttach(int pin);
 void servoWrite(int pin, int angle);
 void servoDetach(int pin);
 bool servoAttached(int pin);
+
+// Onboard NeoPixel RGB LEDs, GP23, indices 0 and 1.
+void rgbSet(int index, int r, int g, int b);
+void rgbAll(int r, int g, int b);
+void rgbOff(int index);
+void rgbOffAll();
+void rgbBrightness(int percent);
+int rgbGetBrightness();
+uint32_t rgbGetColor(int index);
+void rgbFill(int first, int count, int r, int g, int b);
+void rgbClear();
+void rgbShow();
+void rgbSetPacked(int index, uint32_t color);
+void rgbBlink(int index, uint32_t color, uint32_t ms, int count);
+void rgbFade(int index, uint32_t color, uint32_t ms);
+void rgbRainbow(uint32_t ms);
+void rgbStatus(int status);
