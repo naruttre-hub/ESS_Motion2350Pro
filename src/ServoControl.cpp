@@ -98,7 +98,7 @@ void servoAttach(int pin) {
 }
 
 void servoAttach(int pin, int minUs, int maxUs) {
-  if (!validPin(pin) || ess_detail::inputReserved(pin) || channels[pin].attached() ||
+  if (!validPin(pin) || ess_detail::inputReserved(pin) || ess_detail::communicationReserved(pin) || channels[pin].attached() ||
       !validPulseRange(minUs, maxUs)) return;
   ServoState& s = state[pin];
   s.minUs = minUs;
@@ -241,7 +241,7 @@ void servoHoldAll() {
 }
 
 void servo360Attach(int pin, int neutralUs) {
-  if (!validPin(pin) || ess_detail::inputReserved(pin) || channels[pin].attached() || !validNeutral(neutralUs)) return;
+  if (!validPin(pin) || ess_detail::inputReserved(pin) || ess_detail::communicationReserved(pin) || channels[pin].attached() || !validNeutral(neutralUs)) return;
   ServoState& s = state[pin];
   s.continuous = true;
   s.moving = false;
