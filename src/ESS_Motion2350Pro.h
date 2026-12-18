@@ -1,5 +1,6 @@
 #pragma once
 #include <Arduino.h>
+#include <stddef.h>
 
 enum MotorChannel : uint8_t { M1, M2, M3, M4 };
 
