@@ -15,7 +15,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Test motor state, ramp and drive compatibility
         run: |
-          g++ -std=c++11 -Wall -Wextra -Werror -Itests/motor_stubs -Isrc src/Motor.cpp src/Drive.cpp tests/check_motor.cpp -o /tmp/ess-check-motor
+          g++ -std=c++11 -Wall -Wextra -Werror -Itests/motor_stubs -Isrc src/Motor.cpp src/Drive.cpp src/Trim.cpp tests/check_motor.cpp -o /tmp/ess-check-motor
           /tmp/ess-check-motor
-          g++ -std=c++11 -Wall -Wextra -Werror -Itests/motor_stubs -Isrc src/Motor.cpp src/Drive.cpp tests/check_drive.cpp -o /tmp/ess-check-drive
+          g++ -std=c++11 -Wall -Wextra -Werror -Itests/motor_stubs -Isrc src/Motor.cpp src/Drive.cpp src/Trim.cpp tests/check_drive.cpp -o /tmp/ess-check-drive
           /tmp/ess-check-drive
+          g++ -std=c++11 -Wall -Wextra -Werror -Itests/motor_stubs -Isrc src/Motor.cpp src/Drive.cpp src/Trim.cpp tests/check_trim.cpp -o /tmp/ess-check-trim
+          /tmp/ess-check-trim
