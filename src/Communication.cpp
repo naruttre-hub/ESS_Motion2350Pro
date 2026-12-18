@@ -144,10 +144,8 @@ int i2cLastError() { return lastError; }
 void uartBegin(int tx,int rx,uint32_t baud) {
   if(uart || !availablePin(tx)||!availablePin(rx)||tx==rx||baud<300||baud>2000000) return;
   if(tx%4!=0||rx%4!=1) return;
-  // UART0 TX/RX pairs: GP0/1, GP16/17; UART1: GP4/5.
-  int txUnit=(tx%8==0)?0:1, rxUnit=(rx%8==1)?0:1;
-  if(txUnit!=rxUnit) return;
-  SerialUART* next=txUnit==0?&Serial1:&Serial2;
+  // All permitted TX/RX pins (GP0/1, GP4/5, GP16/17) belong to UART0.
+  SerialUART* next=&Serial1;
   if(!next->setTX(tx)||!next->setRX(rx)) return;
   next->begin(baud);
   uart=next; uartPins[0]=tx; uartPins[1]=rx; reserve(uartPins,2,true);
