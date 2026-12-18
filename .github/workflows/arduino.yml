@@ -16,6 +16,11 @@ jobs:
       - name: Check lesson and API registry structure
         run: python3 tests/check_lessons.py
 
+      - name: Test button state machine with simulated clock and GPIO
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror -Itests/stubs -Isrc src/Buttons.cpp tests/check_buttons.cpp -o /tmp/ess-check-buttons
+          /tmp/ess-check-buttons
+
       - uses: arduino/setup-arduino-cli@v2
 
       - name: Install Arduino-Pico core and motor driver dependency

@@ -22,6 +22,18 @@ void pivotLeft_time(int speed, int time_ms);
 void pivotRight_time(int speed, int time_ms);
 void waitSW_20();
 void waitSW_21();
+// Onboard active-LOW buttons: GP20 and GP21.
+int readSW(int pin);
+bool isSWPressed(int pin);
+bool isSWReleased(int pin);
+void waitSW(int pin);
+void waitSWPress(int pin);
+void waitSWRelease(int pin);
+int waitAnySW();
+bool waitSWTimeout(int pin, uint32_t ms);
+void setSWDebounce(uint32_t ms);
+bool isSWClicked(int pin);
+bool isSWLongPressed(int pin, uint32_t ms);
 int lineReadLeft();
 int lineReadRight();
 void servoAttach(int pin);
