@@ -148,9 +148,9 @@ void uartBegin(int tx,int rx,uint32_t baud) {
   if(tx%4!=0||rx%4!=1) return;
   // GP0/1 and GP16/17 use UART0; GP4/5 use UART1.
   // Restrict to the F2 TX/RX assignments listed on the board pinout.
-  const bool uart1=tx==4;
-  if(uart1!=(rx==5)) return;
-  SerialUART* next=uart1?&Serial2:&Serial1;
+  const bool useUart1=tx==4;
+  if(useUart1!=(rx==5)) return;
+  SerialUART* next=useUart1?&Serial2:&Serial1;
   if(!next->setTX(tx)||!next->setRX(rx)) return;
   const int pins[]={tx,rx};
   if(!ess_detail::claimPins(pins,2,PinOwner::UART)) return;
