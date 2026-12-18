@@ -13,4 +13,15 @@ inline bool inputReserved(int pin) {
 inline void reserveInput(int pin, bool on) {
   if (pin >= 0 && pin < 8) inputReservations()[pin] = on;
 }
+
+inline bool* communicationReservations() {
+  static bool reserved[20] = {};
+  return reserved;
+}
+inline bool communicationReserved(int pin) {
+  return pin >= 0 && pin < 20 && communicationReservations()[pin];
+}
+inline void reserveCommunication(int pin, bool on) {
+  if (pin >= 0 && pin < 20) communicationReservations()[pin] = on;
+}
 }

@@ -67,7 +67,7 @@ bool waitState(int pin, bool desired, uint32_t ms, bool timed) {
 }
 
 void inputBegin(int pin, bool pullup) {
-  if (!validPin(pin) || servoAttached(pin)) return;
+  if (!validPin(pin) || servoAttached(pin) || ess_detail::communicationReserved(pin)) return;
   pinMode(pin, pullup ? INPUT_PULLUP : INPUT);
   InputState& s = states[pin];
   s = InputState{};
