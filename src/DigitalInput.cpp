@@ -27,7 +27,7 @@ bool active(const InputState& s) {
   return s.stable == (s.activeLow ? LOW : HIGH);
 }
 InputState* configured(int pin) {
-  return validPin(pin) && states[pin].configured ? &states[pin] : nullptr;
+  return validPin(pin) && ess_detail::inputReserved(pin) && states[pin].configured ? &states[pin] : nullptr;
 }
 
 void sample(int pin, uint32_t now) {
@@ -67,7 +67,7 @@ bool waitState(int pin, bool desired, uint32_t ms, bool timed) {
 }
 
 void inputBegin(int pin, bool pullup) {
-  if (!validPin(pin) || servoAttached(pin) || ess_detail::communicationReserved(pin)) return;
+  if (!validPin(pin) || servoAttached(pin) || !ess_detail::claimPin(pin, ess_detail::PinOwner::Input)) return;
   pinMode(pin, pullup ? INPUT_PULLUP : INPUT);
   InputState& s = states[pin];
   s = InputState{};
@@ -76,7 +76,6 @@ void inputBegin(int pin, bool pullup) {
   s.stable = s.candidate = digitalRead(pin) == HIGH ? HIGH : LOW;
   s.candidateSince = s.stableSince = s.logicalSince = nowMs();
   s.latch = active(s);
-  ess_detail::reserveInput(pin, true);
 }
 int inputRead(int pin) {
   return configured(pin) ? (digitalRead(pin) == HIGH ? HIGH : LOW) : LOW;
@@ -187,6 +186,6 @@ void inputDetach(int pin) {
   if (!configured(pin)) return;
   pinMode(pin, INPUT);
   states[pin] = InputState{};
-  ess_detail::reserveInput(pin, false);
+  ess_detail::releasePin(pin, ess_detail::PinOwner::Input);
 }
 bool inputConfigured(int pin) { return configured(pin) != nullptr; }

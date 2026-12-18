@@ -98,8 +98,9 @@ void servoAttach(int pin) {
 }
 
 void servoAttach(int pin, int minUs, int maxUs) {
-  if (!validPin(pin) || ess_detail::inputReserved(pin) || ess_detail::communicationReserved(pin) || channels[pin].attached() ||
-      !validPulseRange(minUs, maxUs)) return;
+  if (!validPin(pin) || channels[pin].attached() ||
+      !validPulseRange(minUs, maxUs) ||
+      !ess_detail::claimPin(pin, ess_detail::PinOwner::Servo)) return;
   ServoState& s = state[pin];
   s.minUs = minUs;
   s.maxUs = maxUs;
@@ -109,6 +110,10 @@ void servoAttach(int pin, int minUs, int maxUs) {
   // Arduino-Pico supports an initial pulse in attach().
   const int initial = angleToUs(s, physicalAngle(s, s.angle));
   channels[pin].attach(pin, minUs, maxUs, initial);
+  if (!channels[pin].attached()) {
+    pinMode(pin, INPUT);
+    ess_detail::releasePin(pin, ess_detail::PinOwner::Servo);
+  }
 }
 
 bool servoAttached(int pin) {
@@ -122,6 +127,8 @@ void servoDetach(int pin) {
     delay(20); // Allow a neutral refresh before releasing the pin.
   }
   channels[pin].detach();
+  pinMode(pin, INPUT);
+  ess_detail::releasePin(pin, ess_detail::PinOwner::Servo);
   state[pin].moving = false;
 }
 void servoDetachAll() {
@@ -241,7 +248,8 @@ void servoHoldAll() {
 }
 
 void servo360Attach(int pin, int neutralUs) {
-  if (!validPin(pin) || ess_detail::inputReserved(pin) || ess_detail::communicationReserved(pin) || channels[pin].attached() || !validNeutral(neutralUs)) return;
+  if (!validPin(pin) || channels[pin].attached() || !validNeutral(neutralUs) ||
+      !ess_detail::claimPin(pin, ess_detail::PinOwner::Servo)) return;
   ServoState& s = state[pin];
   s.continuous = true;
   s.moving = false;
@@ -249,6 +257,10 @@ void servo360Attach(int pin, int neutralUs) {
   s.maxUs = defaultMaxUs;
   s.neutralUs = neutralUs;
   channels[pin].attach(pin, s.minUs, s.maxUs, neutralUs);
+  if (!channels[pin].attached()) {
+    pinMode(pin, INPUT);
+    ess_detail::releasePin(pin, ess_detail::PinOwner::Servo);
+  }
 }
 void servo360Write(int pin, int power) {
   if (!continuousMode(pin)) return;

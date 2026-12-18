@@ -1,9 +1,10 @@
 #include "ESS_Motion2350Pro.h"
+#include "PinUseInternal.h"
 
 void motionBegin() {
   motorStopAll();
-  pinMode(20, INPUT_PULLUP);
-  pinMode(21, INPUT_PULLUP);
+  for(int pin=20;pin<=21;++pin)
+    if(ess_detail::emergencyPin()!=pin) pinMode(pin, INPUT_PULLUP);
   adcSetResolution(12);
 }
 

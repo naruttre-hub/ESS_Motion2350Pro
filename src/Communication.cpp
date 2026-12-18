@@ -28,16 +28,16 @@ uint32_t busClock = 100000;
 uint32_t uartTimeout = 1000;
 int lastError = 0;
 
-bool allowedPin(int pin) {
-  // External signal ports; motor and onboard peripheral pins excluded.
-  return (pin >= 0 && pin <= 7) || (pin >= 16 && pin <= 19);
+using ess_detail::PinOwner;
+bool availablePin(int pin, PinOwner owner) {
+  return ess_detail::canClaimPin(pin,owner) && !servoAttached(pin);
 }
-bool availablePin(int pin) {
-  return allowedPin(pin) && !ess_detail::communicationReserved(pin)
-      && !ess_detail::inputReserved(pin) && !servoAttached(pin);
-}
-void reserve(const int* pins,int count,bool on) {
-  for(int i=0;i<count;++i) ess_detail::reserveCommunication(pins[i],on);
+void releaseBus(const int* pins,int count,PinOwner owner) {
+  for(int i=0;i<count;++i) {
+    if(ess_detail::pinOwner(pins[i])!=owner) continue;
+    pinMode(pins[i],INPUT);
+    ess_detail::releasePin(pins[i],owner);
+  }
 }
 bool validAddress(int a) { return a>=0x08 && a<=0x77; }
 bool validByte(int v) { return v>=0 && v<=255; }
@@ -64,20 +64,22 @@ void prefix() {
 }
 
 void i2cBegin(int sda,int scl) {
-  if(bus || !availablePin(sda)||!availablePin(scl)||sda==scl) return;
+  if(bus || !availablePin(sda,PinOwner::I2C)||!availablePin(scl,PinOwner::I2C)||sda==scl) return;
   // RP2350 hardware I2C pin pairs.
   if(sda%2!=0 || scl%2!=1 || (sda/2)%2!=(scl/2)%2) return;
   TwoWire* next=(sda%4==0)?&Wire:&Wire1;
   if(!next->setSDA(sda)||!next->setSCL(scl)) return;
+  const int pins[]={sda,scl};
+  if(!ess_detail::claimPins(pins,2,PinOwner::I2C)) return;
   next->begin();
   next->setClock(busClock);
   next->setTimeout(25,false);
   bus=next; i2cPins[0]=sda; i2cPins[1]=scl;
-  reserve(i2cPins,2,true); lastError=0;
+  lastError=0;
 }
 void i2cEnd() {
   if(!bus) return;
-  bus->end(); reserve(i2cPins,2,false); bus=nullptr;
+  bus->end(); releaseBus(i2cPins,2,PinOwner::I2C); bus=nullptr;
   i2cPins[0]=i2cPins[1]=-1;
 }
 void i2cSetClock(uint32_t hz) {
@@ -142,17 +144,22 @@ bool i2cWriteReg(int address,int reg,int data) {
 int i2cLastError() { return lastError; }
 
 void uartBegin(int tx,int rx,uint32_t baud) {
-  if(uart || !availablePin(tx)||!availablePin(rx)||tx==rx||baud<300||baud>2000000) return;
+  if(uart || !availablePin(tx,PinOwner::UART)||!availablePin(rx,PinOwner::UART)||tx==rx||baud<300||baud>2000000) return;
   if(tx%4!=0||rx%4!=1) return;
-  // All permitted TX/RX pins (GP0/1, GP4/5, GP16/17) belong to UART0.
-  SerialUART* next=&Serial1;
+  // GP0/1 and GP16/17 use UART0; GP4/5 use UART1.
+  // Restrict to the F2 TX/RX assignments listed on the board pinout.
+  const bool uart1=tx==4;
+  if(uart1!=(rx==5)) return;
+  SerialUART* next=uart1?&Serial2:&Serial1;
   if(!next->setTX(tx)||!next->setRX(rx)) return;
+  const int pins[]={tx,rx};
+  if(!ess_detail::claimPins(pins,2,PinOwner::UART)) return;
   next->begin(baud);
-  uart=next; uartPins[0]=tx; uartPins[1]=rx; reserve(uartPins,2,true);
+  uart=next; uartPins[0]=tx; uartPins[1]=rx;
 }
 void uartEnd() {
   if(!uart) return;
-  uart->end(); reserve(uartPins,2,false); uart=nullptr;
+  uart->end(); releaseBus(uartPins,2,PinOwner::UART); uart=nullptr;
   uartPins[0]=uartPins[1]=-1;
 }
 int uartAvailable() { return uart?uart->available():0; }
@@ -192,18 +199,19 @@ int uartReadBytes(uint8_t* dst,size_t length) {
 }
 
 void spiBegin(int sck,int mosi,int miso) {
-  if(spi||!availablePin(sck)||!availablePin(mosi)||!availablePin(miso)||
+  if(spi||!availablePin(sck,PinOwner::SPI)||!availablePin(mosi,PinOwner::SPI)||!availablePin(miso,PinOwner::SPI)||
      sck==mosi||sck==miso||mosi==miso) return;
   // External SPI0 pins: RX GP0/4/16, SCK GP2/6/18, TX GP3/7/19.
   if(sck%4!=2||mosi%4!=3||miso%4!=0) return;
   SPIClassRP2040* next=&SPI;
   if(!next->setSCK(sck)||!next->setTX(mosi)||!next->setRX(miso)) return;
+  const int pins[]={sck,mosi,miso};
+  if(!ess_detail::claimPins(pins,3,PinOwner::SPI)) return;
   next->begin(false);
   spi=next; spiPins[0]=sck; spiPins[1]=mosi; spiPins[2]=miso;
-  reserve(spiPins,3,true);
 }
 void spiRelease(int cs) {
-  if(!spi||cs!=reservedCS) return;
+  if(!spi||cs<0||cs!=reservedCS||ess_detail::pinOwner(cs)!=PinOwner::ChipSelect) return;
   digitalWrite(cs,HIGH); selectedCS=-1;
 }
 void spiEndTransaction() {
@@ -216,22 +224,22 @@ void spiEnd() {
   spiEndTransaction();
   if(reservedCS>=0) {
     digitalWrite(reservedCS,HIGH); pinMode(reservedCS,INPUT);
-    ess_detail::reserveCommunication(reservedCS,false);
+    ess_detail::releasePin(reservedCS,PinOwner::ChipSelect);
   }
-  spi->end(); reserve(spiPins,3,false);
+  spi->end(); releaseBus(spiPins,3,PinOwner::SPI);
   spi=nullptr; reservedCS=selectedCS=-1;
   for(int& p:spiPins) p=-1;
 }
 void spiSelect(int cs) {
   if(!spi||!transaction||selectedCS>=0) return;
   if(cs!=reservedCS) {
-    if(!availablePin(cs)) return;
+    if(!availablePin(cs,PinOwner::ChipSelect) || !ess_detail::claimPin(cs,PinOwner::ChipSelect)) return;
     if(reservedCS>=0) {
       digitalWrite(reservedCS,HIGH); pinMode(reservedCS,INPUT);
-      ess_detail::reserveCommunication(reservedCS,false);
+      ess_detail::releasePin(reservedCS,PinOwner::ChipSelect);
     }
     digitalWrite(cs,HIGH); pinMode(cs,OUTPUT); digitalWrite(cs,HIGH);
-    reservedCS=cs; ess_detail::reserveCommunication(cs,true);
+    reservedCS=cs;
   }
   digitalWrite(cs,LOW); selectedCS=cs;
 }

@@ -1,0 +1,16 @@
+name: Test GPIO Ownership
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  gpio-ownership:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test shared GPIO across real library modules
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror -Itests/communication_stubs -Itests/servo_stubs -Isrc src/DigitalOutput.cpp src/DigitalInput.cpp src/ServoControl.cpp src/Communication.cpp src/Sonar.cpp tests/check_gpio_ownership.cpp -o /tmp/ess-gpio-ownership
+          /tmp/ess-gpio-ownership

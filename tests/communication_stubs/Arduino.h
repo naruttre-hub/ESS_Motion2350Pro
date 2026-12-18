@@ -4,6 +4,10 @@
 #include <string>
 #include <deque>
 constexpr int LOW=0,HIGH=1,INPUT=0,OUTPUT=1,HEX=16;
+constexpr int INPUT_PULLUP=2, RISING=3, FALLING=2, CHANGE=1;
+int digitalRead(int pin);
+void delayMicroseconds(unsigned int us);
+unsigned long pulseIn(int pin,int level,unsigned long timeout);
 constexpr int MSBFIRST=1,LSBFIRST=0;
 unsigned long millis();
 void delay(unsigned long ms);

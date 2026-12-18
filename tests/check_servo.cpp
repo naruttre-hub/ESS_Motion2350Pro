@@ -10,6 +10,7 @@ struct Event { int pin; int us; uint32_t at; };
 std::vector<Event> events;
 }
 int attachFailures=0;
+void pinMode(int pin,int mode) { assert(pin>=0 && pin<8 && mode==INPUT); }
 unsigned long millis() { return clockMs; }
 void delay(unsigned long ms) { clockMs+=static_cast<uint32_t>(ms); }
 void pulse(int pin,int us) { events.push_back({pin,us,clockMs}); }

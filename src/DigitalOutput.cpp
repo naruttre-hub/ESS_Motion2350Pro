@@ -23,10 +23,17 @@ bool validPin(int pin) {
   return pin >= 0 && pin < ledPinCount;
 }
 
+void relinquishLed(int pin) {
+  // Called synchronously before a new owner configures this GPIO.
+  digitalWrite(pin, LOW);
+  leds[pin] = LedState{};
+}
+
 LedState* usable(int pin) {
   if (!validPin(pin)) return nullptr;
-  if (servoAttached(pin) || ess_detail::inputReserved(pin) || ess_detail::communicationReserved(pin)) {
-    // Do not drive pins currently reserved by other library modules.
+  if (servoAttached(pin) || !ess_detail::canClaimPin(pin, ess_detail::PinOwner::Led)) {
+    // Defensive handling for isolated legacy tests and stale state.
+    ess_detail::releasePin(pin, ess_detail::PinOwner::Led);
     leds[pin] = LedState{};
     return nullptr;
   }
@@ -40,7 +47,7 @@ void apply(int pin, LedState& led, bool on) {
 
 LedState* prepare(int pin) {
   LedState* led = usable(pin);
-  if (!led) return nullptr;
+  if (!led || !ess_detail::claimPin(pin, ess_detail::PinOwner::Led, relinquishLed)) return nullptr;
   if (!led->registered) {
     digitalWrite(pin, LOW);
     pinMode(pin, OUTPUT);

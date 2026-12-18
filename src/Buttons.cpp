@@ -1,4 +1,5 @@
 #include "ESS_Motion2350Pro.h"
+#include "PinUseInternal.h"
 
 namespace {
 uint32_t debounceMs = 20;
@@ -15,8 +16,10 @@ struct ButtonState {
 };
 
 ButtonState buttons[2] = {};
+uint32_t ownershipEpoch=0;
 
 int indexFor(int pin) {
+  if(ess_detail::emergencyPin()==pin) return -1;
   return pin == 20 ? 0 : pin == 21 ? 1 : -1;
 }
 
@@ -48,6 +51,10 @@ void sample(ButtonState& state, int pin) {
 }
 
 ButtonState* poll(int pin) {
+  if(ownershipEpoch!=ess_detail::buttonOwnershipEpoch()) {
+    for(auto& state:buttons) state=ButtonState{};
+    ownershipEpoch=ess_detail::buttonOwnershipEpoch();
+  }
   const int i = indexFor(pin);
   if (i < 0) return nullptr;
   sample(buttons[i], pin);
@@ -108,6 +115,7 @@ int waitAnySW() {
   while (true) {
     for (int i = 0; i < 2; ++i) {
       const int pin = 20 + i;
+      if(indexFor(pin)<0) continue;
       sample(states[i], pin);
       if (stableAt(states[i], LOW)) {
         waitSWRelease(pin);

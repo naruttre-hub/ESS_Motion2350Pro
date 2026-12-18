@@ -6,14 +6,19 @@ int trig=-1,echo=-1;
 uint32_t timeout=30000,last=0;
 float soundSpeed=343,lastCm=-1;
 bool valid=false,attempted=false;
-bool freePin(int p){return p>=0&&p<8&&!servoAttached(p)&&!ess_detail::inputReserved(p)&&!ess_detail::communicationReserved(p);}
+bool freePin(int p){return p>=0&&p<8&&!servoAttached(p)&&ess_detail::canClaimPin(p,ess_detail::PinOwner::Sonar);}
 }
 void sonarBegin(int t,int e){
   if(t==trig&&e==echo&&trig>=0)return;
   if(t==e||!freePin(t)||!freePin(e))return;
-  if(trig>=0){digitalWrite(trig,LOW);pinMode(trig,INPUT);ess_detail::reserveCommunication(trig,false);ess_detail::reserveCommunication(echo,false);}
+  const int next[]={t,e};
+  if(!ess_detail::claimPins(next,2,ess_detail::PinOwner::Sonar))return;
+  if(trig>=0){
+    digitalWrite(trig,LOW);pinMode(trig,INPUT);pinMode(echo,INPUT);
+    if(trig!=t&&trig!=e)ess_detail::releasePin(trig,ess_detail::PinOwner::Sonar);
+    if(echo!=t&&echo!=e)ess_detail::releasePin(echo,ess_detail::PinOwner::Sonar);
+  }
   trig=t;echo=e;digitalWrite(trig,LOW);pinMode(trig,OUTPUT);pinMode(echo,INPUT);
-  ess_detail::reserveCommunication(trig,true);ess_detail::reserveCommunication(echo,true);
   valid=false;attempted=false;lastCm=-1;
 }
 void sonarSetTimeout(uint32_t us){if(us>=100&&us<=60000)timeout=us;}

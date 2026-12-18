@@ -59,7 +59,7 @@ int main() {
   assert(uartReadBytes(dst,3)==2&&clockMs-start==5);
   assert(dst[0]==20&&dst[1]==30);
   uartFlush(); uartEnd(); assert(!Serial1.started);
-  uartBegin(4,5,115200); assert(Serial1.started&&!Serial2.started);
+  uartBegin(4,5,115200); assert(Serial2.started&&!Serial1.started);
   uartEnd();
   spiBegin(18,19,4); assert(SPI.started);
   assert(spiTransfer(1)==-1);

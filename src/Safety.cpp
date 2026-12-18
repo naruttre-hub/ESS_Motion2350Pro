@@ -1,5 +1,6 @@
 #include "ESS_Motion2350Pro.h"
 #include "SafetyInternal.h"
+#include "PinUseInternal.h"
 
 namespace {
 constexpr int capacity = 32;
@@ -95,9 +96,22 @@ void emergencySetButton(int pin) {
   buttonPin=pin;
 }
 void emergencyEnable(bool on) {
-  if(!on) { if(!emergency && !buttonPressed()) buttonEnabled=false; return; }
-  pinMode(buttonPin,activeLow?INPUT_PULLUP:INPUT_PULLDOWN);
-  buttonEnabled=true;
+  if(!on) {
+    if(buttonEnabled && !emergency && !buttonPressed()) {
+      pinMode(buttonPin,INPUT_PULLUP);
+      buttonEnabled=false;
+      ess_detail::emergencyPin()=-1;
+      ++ess_detail::buttonOwnershipEpoch();
+
+    }
+    return;
+  }
+  if(!buttonEnabled) {
+    ess_detail::emergencyPin()=buttonPin;
+    ++ess_detail::buttonOwnershipEpoch();
+    pinMode(buttonPin,activeLow?INPUT_PULLUP:INPUT_PULLDOWN);
+    buttonEnabled=true;
+  }
   safetyPoll();
 }
 bool emergencyEnabled() { return buttonEnabled; }
