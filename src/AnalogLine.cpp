@@ -1,5 +1,6 @@
 #include "ESS_Motion2350Pro.h"
 #include <cmath>
+#include "AdcInternal.h"
 
 namespace {
 constexpr int sampleLimit = 64;
@@ -146,13 +147,17 @@ void adcSetResolution(int resolution) {
   analogReadResolution(resolution);
   if(bits==resolution) return;
   bits=resolution;
+  ++ess_detail::adcConfigEpoch();
   for(auto& s:adc) resetADC(s);
   lineResetCalibration();
   lineHysteresis=0;
 }
 int adcGetResolution() { return bits; }
 void adcSetReferenceMv(int mv) {
-  if(mv>0 && mv<=10000) referenceMv=mv;
+  if(mv>0 && mv<=10000 && mv!=referenceMv) {
+    referenceMv=mv;
+    ++ess_detail::adcConfigEpoch();
+  }
 }
 int adcGetReferenceMv() { return referenceMv; }
 int adcReadMv(int pin) {
