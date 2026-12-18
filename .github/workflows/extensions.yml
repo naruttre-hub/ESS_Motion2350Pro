@@ -1,0 +1,16 @@
+name: Test Extensions API
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulated-extensions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test extension algorithms and state
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror -Itests/extension_stubs -Isrc src/PID.cpp src/LineTrack.cpp src/Sonar.cpp src/Mecanum.cpp tests/check_extensions.cpp -o /tmp/ess-check-extensions
+          /tmp/ess-check-extensions
