@@ -28,3 +28,19 @@ void servoAttach(int pin);
 void servoWrite(int pin, int angle);
 void servoDetach(int pin);
 bool servoAttached(int pin);
+
+// Digital output: external active-HIGH LEDs on GP0–GP7.
+void ledOn(int pin);
+void ledOff(int pin);
+void ledToggle(int pin);
+void ledBlink(int pin, uint32_t ms);
+void ledBlink(int pin, uint32_t onMs, uint32_t offMs, int count);
+void ledWrite(int pin, bool on);
+bool ledState(int pin);
+void ledPulse(int pin, uint32_t ms);
+void ledBlinkStart(int pin, uint32_t onMs, uint32_t offMs);
+void ledBlinkStop(int pin);
+bool ledBlinkActive(int pin);
+void ledUpdate();
+void ledOnAll();
+void ledOffAll();
