@@ -1,0 +1,194 @@
+#include "ESS_Motion2350Pro.h"
+#include <CytronMotorDriver.h>
+
+namespace {
+struct MotorState {
+  bool reverse = false;
+  int limit = 255;
+  uint32_t rampMs = 0;
+  int target = 0;
+  int output = 0;
+  int from = 0;
+  uint32_t started = 0;
+};
+
+MotorState motors[4];
+
+bool valid(MotorChannel motor) { return motor <= M4; }
+uint32_t nowMs() { return static_cast<uint32_t>(millis()); }
+
+int clampInt(int value, int low, int high) {
+  return value < low ? low : value > high ? high : value;
+}
+
+CytronMD& driver(MotorChannel motor) {
+  // Preserve the existing PWM_PWM configuration.
+  static CytronMD drivers[] = {
+    {PWM_PWM, PIN_M1A, PIN_M1B}, {PWM_PWM, PIN_M2A, PIN_M2B},
+    {PWM_PWM, PIN_M3A, PIN_M3B}, {PWM_PWM, PIN_M4A, PIN_M4B}
+  };
+  return drivers[motor];
+}
+
+void apply(MotorChannel motor, int output) {
+  MotorState& s = motors[motor];
+  // Send a zero command before a sign reversal. This is not a timed dead band.
+  if ((s.output > 0 && output < 0) || (s.output < 0 && output > 0))
+    driver(motor).setSpeed(0);
+  driver(motor).setSpeed(output);
+  s.output = output;
+}
+
+void updateOne(MotorChannel motor, uint32_t now) {
+  MotorState& s = motors[motor];
+  if (s.target == s.output) return;
+  const uint32_t elapsed = now - s.started;
+  if (s.rampMs == 0 || elapsed >= s.rampMs) {
+    apply(motor, s.target);
+    return;
+  }
+  const int next = s.from + static_cast<int>(
+    static_cast<int64_t>(s.target - s.from) * elapsed / s.rampMs);
+  if (next != s.output) apply(motor, next);
+}
+
+void retarget(MotorChannel motor, int target, uint32_t now) {
+  MotorState& s = motors[motor];
+  s.target = target;
+  s.from = s.output;
+  s.started = now;
+  // Zero is always immediate; a nonzero target uses configured ramp time.
+  if (target == 0 || s.rampMs == 0) apply(motor, target);
+}
+
+void waitWithRamp(uint32_t duration) {
+  bool ramping = false;
+  for (int i = 0; i < 4; ++i)
+    if (motorIsRamping(static_cast<MotorChannel>(i))) ramping = true;
+  if (!ramping) {
+    delay(duration);
+    return;
+  }
+  const uint32_t started = nowMs();
+  while (nowMs() - started < duration) {
+    motorUpdate();
+    delay(1);
+  }
+}
+}
+
+void setMotor(MotorChannel motor, int power) {
+  if (!valid(motor)) return;
+  MotorState& s = motors[motor];
+  const int bounded = clampInt(power, -s.limit, s.limit);
+  const int target = s.reverse ? -bounded : bounded;
+  // Repeated commands do not restart an active ramp.
+  if (target == 0) {
+    retarget(motor, 0, nowMs());
+    return;
+  }
+  const uint32_t now = nowMs();
+  // A new command must take precedence over a stale pending ramp.
+  // Do not advance the old target before applying the new command.
+  if (target != s.target) retarget(motor, target, now);
+}
+
+void setMotors(int p1, int p2, int p3, int p4) {
+  setMotor(M1, p1); setMotor(M2, p2); setMotor(M3, p3); setMotor(M4, p4);
+}
+
+void motorStop(MotorChannel motor) { setMotor(motor, 0); }
+void motorStopAll() { setMotors(0, 0, 0, 0); }
+
+// The CytronMD API has no verified active-brake operation.
+// Use immediate zero output until the hardware truth table is confirmed.
+void motorBrake(MotorChannel motor) { motorStop(motor); }
+void motorBrakeAll() { motorStopAll(); }
+
+void motorSetReverse(MotorChannel motor, bool on) {
+  if (!valid(motor)) return;
+  MotorState& s = motors[motor];
+  if (s.reverse != on) {
+    motorStop(motor);
+    s.reverse = on;
+  }
+}
+
+bool motorGetReverse(MotorChannel motor) {
+  return valid(motor) && motors[motor].reverse;
+}
+
+void motorSetLimit(MotorChannel motor, int limit) {
+  if (!valid(motor)) return;
+  MotorState& s = motors[motor];
+  s.limit = clampInt(limit, 0, 255);
+  const int target = clampInt(s.target, -s.limit, s.limit);
+  const int output = clampInt(s.output, -s.limit, s.limit);
+  const bool outputClamped = output != s.output;
+  if (outputClamped) apply(motor, output);
+  if (target != s.target || outputClamped) {
+    retarget(motor, target, nowMs());
+  }
+}
+
+int motorGetLimit(MotorChannel motor) {
+  return valid(motor) ? motors[motor].limit : 0;
+}
+
+void motorSetRamp(MotorChannel motor, uint32_t ms) {
+  if (!valid(motor)) return;
+  MotorState& s = motors[motor];
+  if (s.rampMs == ms) return;
+  s.rampMs = ms;
+  if (s.output != s.target) retarget(motor, s.target, nowMs());
+}
+
+uint32_t motorGetRamp(MotorChannel motor) {
+  return valid(motor) ? motors[motor].rampMs : 0;
+}
+
+int motorTarget(MotorChannel motor) {
+  return valid(motor) ? motors[motor].target : 0;
+}
+
+int motorOutput(MotorChannel motor) {
+  return valid(motor) ? motors[motor].output : 0;
+}
+
+void motorForward(MotorChannel motor, int speed) {
+  setMotor(motor, clampInt(speed, 0, 255));
+}
+
+void motorBackward(MotorChannel motor, int speed) {
+  setMotor(motor, -clampInt(speed, 0, 255));
+}
+
+bool motorIsRunning(MotorChannel motor) { return motorOutput(motor) != 0; }
+
+bool motorIsRamping(MotorChannel motor) {
+  return valid(motor) && motors[motor].target != motors[motor].output;
+}
+
+void motorUpdate() {
+  const uint32_t now = nowMs();
+  for (int i = 0; i < 4; ++i) updateOne(static_cast<MotorChannel>(i), now);
+}
+
+void motorRun_time(MotorChannel motor, int power, int time_ms) {
+  if (!valid(motor)) return;
+  if (time_ms > 0 && power != 0) {
+    setMotor(motor, power);
+    waitWithRamp(static_cast<uint32_t>(time_ms));
+  }
+  motorStop(motor);
+}
+
+void motorResetConfig(MotorChannel motor) {
+  if (!valid(motor)) return;
+  motorStop(motor);
+  motors[motor] = MotorState{};
+}
+
+void motorResetAllConfig() {
+  for (int i = 0; i < 4; ++i) motorResetConfig(static_cast<MotorChannel>(i));
+}
