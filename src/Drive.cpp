@@ -1,10 +1,13 @@
 #include "ESS_Motion2350Pro.h"
+#include "MotorInternal.h"
 
 namespace {
 MotorChannel wheels[] = {M1, M2, M3, M4};
 uint8_t wheelCount = 4;
 int leftTrim = 0;
 int rightTrim = 0;
+int driveLimit = 255;
+uint32_t driveRamp = 0;
 
 int boundedPower(int power) {
   return constrain(power, -255, 255);
@@ -16,6 +19,11 @@ int forwardPower(int speed, int trim) {
   return constrain(power, 0, 255);
 }
 
+void applyDriveConstraints() {
+  for (uint8_t i = 0; i < wheelCount; ++i)
+    ess_detail::configureDriveMotor(wheels[i], driveLimit, driveRamp);
+}
+
 void configureDrive(const MotorChannel* next, uint8_t count) {
   for (uint8_t i = 0; i < count; ++i) {
     if (next[i] > M4) return;
@@ -24,9 +32,12 @@ void configureDrive(const MotorChannel* next, uint8_t count) {
     }
   }
   stopMotors();
+  for (uint8_t i = 0; i < wheelCount; ++i)
+    ess_detail::configureDriveMotor(wheels[i], 255, 0);
   wheelCount = count;
   for (uint8_t i = 0; i < count; ++i) wheels[i] = next[i];
   stopMotors();
+  applyDriveConstraints();
 }
 
 void timedDrive(int left, int right, int duration) {
@@ -47,6 +58,11 @@ void timedDrive(int left, int right, int duration) {
     }
   }
   stopMotors();
+}
+
+void driveDirection(int speed, int leftSign, int rightSign) {
+  drive(leftSign * forwardPower(speed, leftTrim),
+        rightSign * forwardPower(speed, rightTrim));
 }
 
 void timedDirection(int speed, int leftSign, int rightSign, int duration) {
@@ -96,3 +112,44 @@ void turnLeft_time(int speed, int time_ms) { timedDirection(speed, -1, 1, time_m
 void turnRight_time(int speed, int time_ms) { timedDirection(speed, 1, -1, time_ms); }
 void pivotLeft_time(int speed, int time_ms) { timedDirection(speed, 0, 1, time_ms); }
 void pivotRight_time(int speed, int time_ms) { timedDirection(speed, 1, 0, time_ms); }
+
+void moveBackward(int speed) { driveDirection(speed, -1, -1); }
+void moveBackward(int leftSpeed, int rightSpeed) {
+  drive(-forwardPower(leftSpeed, 0), -forwardPower(rightSpeed, 0));
+}
+void moveBackward_time(int leftSpeed, int rightSpeed, int time_ms) {
+  timedDrive(-forwardPower(leftSpeed, 0), -forwardPower(rightSpeed, 0), time_ms);
+}
+
+void turnLeft(int speed) { driveDirection(speed, -1, 1); }
+void turnRight(int speed) { driveDirection(speed, 1, -1); }
+void pivotLeft(int speed) { driveDirection(speed, 0, 1); }
+void pivotRight(int speed) { driveDirection(speed, 1, 0); }
+
+void arcLeft(int inner, int outer) {
+  drive(forwardPower(inner, 0), forwardPower(outer, 0));
+}
+void arcRight(int inner, int outer) {
+  drive(forwardPower(outer, 0), forwardPower(inner, 0));
+}
+
+void drive_time(int leftPower, int rightPower, int time_ms) {
+  timedDrive(boundedPower(leftPower), boundedPower(rightPower), time_ms);
+}
+
+void brakeMotors() {
+  // Provisional zero-output brake, same limitation as motorBrake().
+  for (uint8_t i = 0; i < wheelCount; ++i) motorBrake(wheels[i]);
+}
+
+void setDriveLimit(int limit) {
+  driveLimit = constrain(limit, 0, 255);
+  applyDriveConstraints();
+}
+int getDriveLimit() { return driveLimit; }
+
+void setDriveRamp(uint32_t ms) {
+  driveRamp = ms;
+  applyDriveConstraints();
+}
+uint32_t getDriveRamp() { return driveRamp; }
