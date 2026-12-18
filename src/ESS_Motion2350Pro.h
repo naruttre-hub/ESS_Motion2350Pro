@@ -5,6 +5,15 @@ enum MotorChannel : uint8_t { M1, M2, M3, M4 };
 
 void motionBegin();
 const char* motionVersion();
+
+// Timing (slots 0–7)
+void wait(uint32_t ms);
+void wait_us(uint32_t us);
+void timerStart(int slot);
+uint32_t timerRead(int slot);
+void timerReset(int slot);
+bool timerElapsed(int slot, uint32_t ms);
+
 void setMotor(MotorChannel motor, int power);
 void setDrive2WD(MotorChannel left, MotorChannel right);
 void setDrive4WD(MotorChannel fl, MotorChannel fr, MotorChannel rl, MotorChannel rr);
