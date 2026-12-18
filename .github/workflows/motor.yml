@@ -17,3 +17,5 @@ jobs:
         run: |
           g++ -std=c++11 -Wall -Wextra -Werror -Itests/motor_stubs -Isrc src/Motor.cpp src/Drive.cpp tests/check_motor.cpp -o /tmp/ess-check-motor
           /tmp/ess-check-motor
+          g++ -std=c++11 -Wall -Wextra -Werror -Itests/motor_stubs -Isrc src/Motor.cpp src/Drive.cpp tests/check_drive.cpp -o /tmp/ess-check-drive
+          /tmp/ess-check-drive

@@ -43,6 +43,22 @@ void turnLeft_time(int speed, int time_ms);
 void turnRight_time(int speed, int time_ms);
 void pivotLeft_time(int speed, int time_ms);
 void pivotRight_time(int speed, int time_ms);
+// Additional 2WD/4WD drive commands.
+void moveBackward(int speed);
+void moveBackward(int leftSpeed, int rightSpeed);
+void moveBackward_time(int leftSpeed, int rightSpeed, int time_ms);
+void turnLeft(int speed);
+void turnRight(int speed);
+void pivotLeft(int speed);
+void pivotRight(int speed);
+void arcLeft(int inner, int outer);
+void arcRight(int inner, int outer);
+void drive_time(int leftPower, int rightPower, int time_ms);
+void brakeMotors(); // Provisional immediate zero output.
+void setDriveLimit(int limit);
+int getDriveLimit();
+void setDriveRamp(uint32_t ms);
+uint32_t getDriveRamp();
 void waitSW_20();
 void waitSW_21();
 int lineReadLeft();

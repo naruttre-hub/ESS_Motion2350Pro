@@ -1,4 +1,5 @@
 #include "ESS_Motion2350Pro.h"
+#include "MotorInternal.h"
 #include <CytronMotorDriver.h>
 
 namespace {
@@ -13,6 +14,24 @@ struct MotorState {
 };
 
 MotorState motors[4];
+
+struct DriveConstraint {
+  int limit = 255;
+  uint32_t rampMs = 0;
+};
+DriveConstraint driveConstraints[4];
+
+int effectiveLimit(MotorChannel motor) {
+  const int individual = motors[motor].limit;
+  const int group = driveConstraints[motor].limit;
+  return individual < group ? individual : group;
+}
+
+uint32_t effectiveRamp(MotorChannel motor) {
+  const uint32_t individual = motors[motor].rampMs;
+  const uint32_t group = driveConstraints[motor].rampMs;
+  return individual > group ? individual : group;
+}
 
 bool valid(MotorChannel motor) { return motor <= M4; }
 uint32_t nowMs() { return static_cast<uint32_t>(millis()); }
@@ -43,12 +62,13 @@ void updateOne(MotorChannel motor, uint32_t now) {
   MotorState& s = motors[motor];
   if (s.target == s.output) return;
   const uint32_t elapsed = now - s.started;
-  if (s.rampMs == 0 || elapsed >= s.rampMs) {
+  const uint32_t ramp = effectiveRamp(motor);
+  if (ramp == 0 || elapsed >= ramp) {
     apply(motor, s.target);
     return;
   }
   const int next = s.from + static_cast<int>(
-    static_cast<int64_t>(s.target - s.from) * elapsed / s.rampMs);
+    static_cast<int64_t>(s.target - s.from) * elapsed / ramp);
   if (next != s.output) apply(motor, next);
 }
 
@@ -58,7 +78,20 @@ void retarget(MotorChannel motor, int target, uint32_t now) {
   s.from = s.output;
   s.started = now;
   // Zero is always immediate; a nonzero target uses configured ramp time.
-  if (target == 0 || s.rampMs == 0) apply(motor, target);
+  if (target == 0 || effectiveRamp(motor) == 0) apply(motor, target);
+}
+
+void applyConstraints(MotorChannel motor, uint32_t previousRamp) {
+  MotorState& s = motors[motor];
+  const int limit = effectiveLimit(motor);
+  const int target = clampInt(s.target, -limit, limit);
+  const int output = clampInt(s.output, -limit, limit);
+  const bool clipped = output != s.output;
+  if (clipped) apply(motor, output);
+  if (target != s.target || clipped ||
+      (s.target != s.output && previousRamp != effectiveRamp(motor))) {
+    retarget(motor, target, nowMs());
+  }
 }
 
 void waitWithRamp(uint32_t duration) {
@@ -77,10 +110,19 @@ void waitWithRamp(uint32_t duration) {
 }
 }
 
+void ess_detail::configureDriveMotor(MotorChannel motor, int limit, uint32_t rampMs) {
+  if (!valid(motor)) return;
+  const uint32_t previousRamp = effectiveRamp(motor);
+  driveConstraints[motor].limit = clampInt(limit, 0, 255);
+  driveConstraints[motor].rampMs = rampMs;
+  applyConstraints(motor, previousRamp);
+}
+
 void setMotor(MotorChannel motor, int power) {
   if (!valid(motor)) return;
   MotorState& s = motors[motor];
-  const int bounded = clampInt(power, -s.limit, s.limit);
+  const int limit = effectiveLimit(motor);
+  const int bounded = clampInt(power, -limit, limit);
   const int target = s.reverse ? -bounded : bounded;
   // Repeated commands do not restart an active ramp.
   if (target == 0) {
@@ -122,13 +164,7 @@ void motorSetLimit(MotorChannel motor, int limit) {
   if (!valid(motor)) return;
   MotorState& s = motors[motor];
   s.limit = clampInt(limit, 0, 255);
-  const int target = clampInt(s.target, -s.limit, s.limit);
-  const int output = clampInt(s.output, -s.limit, s.limit);
-  const bool outputClamped = output != s.output;
-  if (outputClamped) apply(motor, output);
-  if (target != s.target || outputClamped) {
-    retarget(motor, target, nowMs());
-  }
+  applyConstraints(motor, effectiveRamp(motor));
 }
 
 int motorGetLimit(MotorChannel motor) {
@@ -139,8 +175,9 @@ void motorSetRamp(MotorChannel motor, uint32_t ms) {
   if (!valid(motor)) return;
   MotorState& s = motors[motor];
   if (s.rampMs == ms) return;
+  const uint32_t previousRamp = effectiveRamp(motor);
   s.rampMs = ms;
-  if (s.output != s.target) retarget(motor, s.target, nowMs());
+  applyConstraints(motor, previousRamp);
 }
 
 uint32_t motorGetRamp(MotorChannel motor) {
