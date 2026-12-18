@@ -1,5 +1,6 @@
 #include "ESS_Motion2350Pro.h"
 #include "MotorInternal.h"
+#include "SafetyInternal.h"
 #include <CytronMotorDriver.h>
 
 namespace {
@@ -98,13 +99,14 @@ void waitWithRamp(uint32_t duration) {
   bool ramping = false;
   for (int i = 0; i < 4; ++i)
     if (motorIsRamping(static_cast<MotorChannel>(i))) ramping = true;
-  if (!ramping) {
+  if (!ramping && !ess_detail::safetyMonitoring()) {
     delay(duration);
     return;
   }
   const uint32_t started = nowMs();
   while (nowMs() - started < duration) {
     motorUpdate();
+    if (!motionEnabled()) break;
     delay(1);
   }
 }
@@ -123,6 +125,8 @@ void ess_detail::setMotorUntrimmed(MotorChannel motor, int power) {
   MotorState& s = motors[motor];
   const int limit = effectiveLimit(motor);
   const int bounded = clampInt(power, -limit, limit);
+  if (bounded != 0 && !ess_detail::safetyPermitMotor()) return;
+  if (bounded != 0) ess_detail::safetyNoteMotorCommand();
   const int target = s.reverse ? -bounded : bounded;
   // Repeated commands do not restart an active ramp.
   if (target == 0) {
@@ -211,6 +215,8 @@ bool motorIsRamping(MotorChannel motor) {
 }
 
 void motorUpdate() {
+  ess_detail::safetyService();
+  if (!motionEnabled()) return;
   const uint32_t now = nowMs();
   for (int i = 0; i < 4; ++i) updateOne(static_cast<MotorChannel>(i), now);
 }
