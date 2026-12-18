@@ -1,5 +1,6 @@
 #include "ESS_Motion2350Pro.h"
 #include "MotorInternal.h"
+#include "SafetyInternal.h"
 
 namespace {
 MotorChannel wheels[] = {M1, M2, M3, M4};
@@ -46,11 +47,12 @@ void timedDrive(int left, int right, int duration) {
     for (int i = 0; i < 4; ++i) {
       if (motorIsRamping(static_cast<MotorChannel>(i))) ramping = true;
     }
-    if (!ramping) {
+    if (!ramping && !ess_detail::safetyMonitoring()) {
       delay(duration);
     } else {
       while (static_cast<uint32_t>(millis()) - started < static_cast<uint32_t>(duration)) {
         motorUpdate();
+        if (!motionEnabled()) break;
         delay(1);
       }
     }
@@ -83,6 +85,11 @@ void drive(int leftPower, int rightPower) {
   for (uint8_t i = 0; i < wheelCount; ++i) {
     setMotor(wheels[i], i % 2 == 0 ? leftPower : rightPower);
   }
+}
+
+bool motionIsMoving() {
+  for (uint8_t i=0;i<wheelCount;++i) if (motorOutput(wheels[i])!=0) return true;
+  return false;
 }
 
 void stopMotors() { drive(0, 0); }

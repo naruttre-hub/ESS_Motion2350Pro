@@ -127,6 +127,7 @@ void trimCalibrationStep(int power) {
   const uint32_t start = static_cast<uint32_t>(millis());
   while (static_cast<uint32_t>(millis()) - start < calibrationPulseMs) {
     motorUpdate();
+    if (!motionEnabled()) break;
     delay(1);
   }
   motorStop(motor);

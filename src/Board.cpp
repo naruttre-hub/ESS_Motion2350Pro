@@ -6,6 +6,7 @@ void waitStable(int pin, int level) {
   while (true) {
     if (digitalRead(pin) != level) start = millis();
     else if (millis() - start >= 20) return;
+    safetyPoll();
     delay(1);
   }
 }
@@ -17,7 +18,7 @@ void waitButton(int pin) {
 }
 
 void motionBegin() {
-  stopMotors();
+  motorStopAll();
   pinMode(20, INPUT_PULLUP);
   pinMode(21, INPUT_PULLUP);
   adcSetResolution(12);
