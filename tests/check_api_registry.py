@@ -7,7 +7,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "docs/ESS_Motion2350Pro_API_Registry.md"
-EXPECTED = 483
+EXPECTED = 486
 ROW = re.compile(r"^\| ([\w-]+) \| "+chr(96)+r"([^"+chr(96)+r"(]+?) (\w+)\(([^)]*)\)"+chr(96), re.M)
 DECL = re.compile(r"^([A-Za-z][A-Za-z0-9_ *&]*?)\s+(\w+)\s*\(([^)]*)\)\s*;", re.M)
 DEF = re.compile(r"^([A-Za-z][A-Za-z0-9_ *&]*?)\s+(\w+)\s*\(([^)]*)\)\s*\{", re.M)
@@ -100,7 +100,7 @@ def audit(report, sketch):
     code.extend(["  if (!ok) { for (;;) {} }", "}", "void loop() {}", ""])
     sketch.parent.mkdir(parents=True, exist_ok=True)
     sketch.write_text("\n".join(code), encoding="utf-8")
-    print("Generated compile-only link probe for all 483 signatures.")
+    print("Generated compile-only link probe for all 486 signatures.")
     return 0
 
 if __name__ == "__main__":
