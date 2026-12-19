@@ -29,7 +29,7 @@ int main() {
   servoAttach(0);
   assert(servoAttached(0) && servoRead(0)==90 && servoReadUs(0)==1500);
   auto n=events.size();
-  servoAttach(0,500,2500); servo360Attach(0,1500);
+  servoAttach(0,500,2500); servo360Attach(0,1500); servoAttach(0,45);
   assert(events.size()==n);
   servoWrite(0,45); assert(servoRead(0)==45 && servoReadUs(0)==1250);
   servoWrite(0,135); assert(servoReadUs(0)==1750);
@@ -118,7 +118,7 @@ int main() {
   servoDetachAll();
   assert(clockMs-start==220 && !servoAttached(0) && !servoAttached(1) && !servoAttached(2));
   assert(!servoMoving(0) && servoReadUs(2)==0);
-  servoAttach(2); assert(servoRead(2)==90 && servoReadUs(2)==1500);
+  servoAttach(2,150); assert(servoRead(2)==150 && servoReadUs(2)==1833);
   servoDetach(2);
   servoDetachAll();
   std::puts("Servo API tests passed");
