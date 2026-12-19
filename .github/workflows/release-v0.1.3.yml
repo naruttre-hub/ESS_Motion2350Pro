@@ -1,0 +1,63 @@
+name: Publish v0.1.3 after verified CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/release-v0.1.3.yml'
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: publish-v0-1-3
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify release source and wait for both CI workflows
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TESTED_SHA: 0f1f4a2745d4b19f20ba4e9fd88cc9bcab62bb9f
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = refs/heads/main
+          grep -qx 'version=0.1.3' library.properties
+          grep -qx 'name=ESS_Motion2350Pro' library.properties
+          git diff --exit-code "$TESTED_SHA" "$GITHUB_SHA" -- src examples lessons tests library.properties .github/workflows/arduino.yml .github/workflows/sound.yml
+          for attempt in $(seq 1 90); do
+            ready=1
+            for workflow in arduino.yml sound.yml; do
+              state="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?head_sha=$GITHUB_SHA&event=push&per_page=100" --jq '.workflow_runs | sort_by(.run_number, .run_attempt) | last // {} | [(.status // "missing"), (.conclusion // "none")] | join(":")')"
+              echo "$workflow $state"
+              case "$state" in
+                completed:success) ;;
+                completed:*) echo "CI failed; refusing release"; exit 1 ;;
+                *) ready=0 ;;
+              esac
+            done
+            if [ "$ready" -eq 1 ]; then exit 0; fi
+            sleep 10
+          done
+          echo "CI not confirmed; refusing release"
+          exit 1
+      - name: Publish exactly the verified commit (never overwrite a tag)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          current="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+          test "$current" = "$GITHUB_SHA"
+          gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/tags/v0.1.3 -f sha="$GITHUB_SHA" >/dev/null
+          gh release create v0.1.3 --repo "$GITHUB_REPOSITORY" --verify-tag --title "ESS_Motion2350Pro v0.1.3 — Black Line & Drive Trim" --notes-file docs/Release_v0.1.3.md --latest
+          gh release view v0.1.3 --repo "$GITHUB_REPOSITORY" --json tagName,isDraft,isPrerelease,url

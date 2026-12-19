@@ -1,6 +1,6 @@
 # ESS_Motion2350Pro
 
-ไลบรารีควบคุมหุ่นยนต์สำหรับบอร์ด Cytron MOTION 2350 Pro รุ่น 0.1.3 Candidate (ยังไม่เผยแพร่) ใช้เป็นฐานสำหรับบทเรียน 00–11
+ไลบรารีควบคุมหุ่นยนต์สำหรับบอร์ด Cytron MOTION 2350 Pro รุ่น 0.1.3 ใช้เป็นฐานสำหรับบทเรียน 00–11
 
 ## การติดตั้ง
 
@@ -41,7 +41,7 @@ void loop() {
 
 ในบท 05 ให้วัดค่าพื้นขาว/ดำของ GP26 และ GP27 เพื่อกำหนด threshold แยกซ้าย/ขวา ก่อนนำไปใช้ในบท 09–11 โดยบท 10–11 จะไม่เริ่มขับเคลื่อนหาก threshold ยังเป็น -1.
 
-### เดินหน้าจนพบเส้นดำ (Black-line Trim Candidate)
+### เดินหน้าจนพบเส้นดำ (Black-line Trim)
 
 `moveUntilBlack(leftSpeed, rightSpeed)` เป็นข้อยกเว้นเฉพาะคำสั่งใหม่: ใช้ Trim แยกฝั่งแม้รับความเร็วสองค่า ส่วน `moveForward(leftSpeed, rightSpeed)` และคำสั่งเดิมยังไม่ใช้ Trim ตามมาตรฐานเดิม
 
@@ -55,7 +55,7 @@ void loop() {
 - ดู examples/09_Stop_Black_Line; lessons/09_Stop_Black_Line ยังคงเป็นแบบฝึกเขียนโดยตรง
 - ทดสอบ mock: `g++ -std=c++11 -Wall -Wextra -Itests/black_line_stubs -Itests/servo_hotfix_stubs -Isrc tests/check_black_line_trim.cpp src/Drive.cpp src/BlackLine.cpp -o /tmp/black_line_test && /tmp/black_line_test`
 
-คู่มือและโค้ดตัวอย่าง: [09 Stop Black Line — Drive Trim](docs/Black_Line_Trim.md). ผลฮาร์ดแวร์ของคำสั่งใหม่ยังไม่ได้รับการยืนยัน
+คู่มือและโค้ดตัวอย่าง: [09 Stop Black Line — Drive Trim](docs/Black_Line_Trim.md). ผู้ใช้งานยืนยันผลตรวจรับบนบอร์ดจริงครบ 16/16 รายการ เมื่อ 19 ธันวาคม 2026 ([บันทึกผล](https://github.com/naruttre-hub/ESS_Motion2350Pro/pull/19#issuecomment-7868150806)); ZIP ที่ส่งทดสอบอ้างอิง `0f1f4a2745d4b19f20ba4e9fd88cc9bcab62bb9f` (ไม่ได้ตรวจ hash ของไฟล์ติดตั้งจริงแยกต่างหาก)
 
 ## Servo — การตีลูกบาศก์ (MG90S, GP7)
 
@@ -93,12 +93,12 @@ void loop() {
 
 ## สถานะ API
 
-- [Header ที่ประกาศ API ของรุ่น 0.1.3 Candidate](src/ESS_Motion2350Pro.h)
+- [Header ที่ประกาศ API ของรุ่น 0.1.3](src/ESS_Motion2350Pro.h)
 - [ตัวอย่างใช้ ESS](examples) และ [ตัวอย่างต้นฉบับสำหรับฝึกเขียนฟังก์ชันเอง](lessons) (บท 00–11; บท 11 เป็นโครงงานบูรณาการฉบับสมบูรณ์)
 - [ทะเบียน API และแผน 483/575 รูปแบบ](docs/ESS_Motion2350Pro_API_Registry.md)
 - [รายงานตรวจความเข้ากันได้ของบทเรียน](docs/Lesson_Compatibility.md)
 
-ทะเบียน API เป็นแผนการออกแบบสำหรับรุ่นถัดไป ไม่ได้หมายความว่าทุกรูปแบบมี implementation ในรุ่น 0.1.3 Candidate แล้ว ให้ยึด declaration ใน header และซอร์สที่เผยแพร่เป็นรายการคำสั่งที่ใช้งานได้จริง
+ทะเบียน API เป็นแผนการออกแบบสำหรับรุ่นถัดไป ไม่ได้หมายความว่าทุกรูปแบบมี implementation ในรุ่น 0.1.3 แล้ว ให้ยึด declaration ใน header และซอร์สที่เผยแพร่เป็นรายการคำสั่งที่ใช้งานได้จริง
 
 ## ผลตรวจรับ v0.1.2
 
@@ -107,3 +107,10 @@ void loop() {
 - [Compile ตัวอย่างและบทเรียน 29/29 และ Servo mock 6/6](https://github.com/naruttre-hub/ESS_Motion2350Pro/actions/runs/50481159196)
 - [ทดสอบตรรกะเสียงและลำดับ Servo ร่วมกับเสียง](https://github.com/naruttre-hub/ESS_Motion2350Pro/actions/runs/50481159245)
 - ยังไม่ได้ทดสอบฮาร์ดแวร์ทุกระบบและทุกกลไกพร้อมกัน; รุ่นนี้ไม่ใช่ระบบตัดไฟหรือป้องกัน Stall/กระแสเกิน
+
+## ผลตรวจรับ v0.1.3
+
+- ผู้ใช้งานยืนยันผลตรวจรับบนบอร์ดจริงครบ 16/16 รายการ เมื่อ 19 ธันวาคม 2026 ([บันทึกผล](https://github.com/naruttre-hub/ESS_Motion2350Pro/pull/19#issuecomment-7868150806)); ZIP ที่ส่งทดสอบอ้างอิง `0f1f4a2745d4b19f20ba4e9fd88cc9bcab62bb9f` (ไม่ได้ตรวจ hash ของไฟล์ติดตั้งจริงแยกต่างหาก)
+- [Arduino Compile และ Black Line/Servo regression](https://github.com/naruttre-hub/ESS_Motion2350Pro/actions/runs/50491735552) และ [Sound/Servo regression](https://github.com/naruttre-hub/ESS_Motion2350Pro/actions/runs/50491735527) ผ่านทั้งสอง Workflow บน `0f1f4a2745d4b19f20ba4e9fd88cc9bcab62bb9f`
+- การตรวจรับครอบคลุมรายการที่กำหนด ไม่ใช่การรับรองความปลอดภัยทางไฟฟ้าทุกกรณี
+- [Release notes](docs/Release_v0.1.3.md) · [แผนส่งต่อ v0.2.0](docs/v0.2.0_Black_Line_Integration_Plan.md)

@@ -1,9 +1,11 @@
-# 0.1.3 — Black Line & Drive Trim (Candidate, unreleased)
+# 0.1.3 — Black Line & Drive Trim (2026-12-19)
 
 - เพิ่ม moveUntilBlack(leftSpeed, rightSpeed) และ overload กำหนด timeout; ใช้ Drive Trim แยกฝั่งโดยไม่เปลี่ยนคำสั่งเดินหน้าเดิม
 - เพิ่ม lineSetThreshold และ lineSetBlackHigh; ค่าเริ่มต้นพื้นดำต่ำกว่าพื้นขาว; หยุดเมื่อพบดำด้านใดด้านหนึ่งหรือหมดเวลา
 - ปรับ examples/09 และเปลี่ยนชื่อฟังก์ชันเฉพาะที่ชนกับ API ใหม่ในบท 10; คงบทเรียนเขียนเองและโค้ด Servo/Sound เดิม
-- Candidate ก่อนรวมเอกสารผ่าน Arduino compile, Black Line mock, Servo mock และ Sound mock; ต้องตรวจ CI ของ commit ใหม่และยังไม่ได้ทดสอบ Black Line บนฮาร์ดแวร์จริง
+- [Arduino Compile และ Black Line/Servo regression](https://github.com/naruttre-hub/ESS_Motion2350Pro/actions/runs/50491735552) และ [Sound/Servo regression](https://github.com/naruttre-hub/ESS_Motion2350Pro/actions/runs/50491735527) ผ่านทั้งสอง Workflow บน `0f1f4a2745d4b19f20ba4e9fd88cc9bcab62bb9f`
+- ผู้ใช้งานยืนยันผลตรวจรับบนบอร์ดจริงครบ 16/16 รายการ เมื่อ 19 ธันวาคม 2026 ([บันทึกผล](https://github.com/naruttre-hub/ESS_Motion2350Pro/pull/19#issuecomment-7868150806)); ZIP ที่ส่งทดสอบอ้างอิง `0f1f4a2745d4b19f20ba4e9fd88cc9bcab62bb9f` (ไม่ได้ตรวจ hash ของไฟล์ติดตั้งจริงแยกต่างหาก)
+- ไม่เปลี่ยน Source Code หลังตรวจรับ; Release workflow ตรวจ CI ของ commit เอกสารสุดท้ายก่อนสร้าง Tag
 
 # 0.1.2 — Servo Safety Hotfix + Sound (2026-12-19)
 

@@ -1,6 +1,6 @@
-# 09 Stop Black Line — Drive Trim (v0.1.3 Candidate)
+# 09 Stop Black Line — Drive Trim (v0.1.3)
 
-สถานะ: รุ่นทดสอบ ไม่ใช่ Release; รอตรวจรับฮาร์ดแวร์จริง
+สถานะ: ผ่านการตรวจรับตามรายงานผู้ใช้งาน 16/16 รายการ
 
 ## ต่ออุปกรณ์
 - M1 ซ้าย, M2 ขวา (2WD), GP20 ปุ่มเริ่ม, GP26 เซนเซอร์ซ้าย, GP27 เซนเซอร์ขวา
@@ -50,4 +50,8 @@ void loop() {
 4. ไม่พบดำ: หยุดภายใน timeout; เกณฑ์ -1 หรือ timeout 0: ไม่เริ่ม
 5. ทดสอบ Servo และ Sound จากตัวอย่างเดิมแยกกัน
 
-ผลซอฟต์แวร์ Candidate ก่อนรวมเอกสาร: [Arduino + Black Line mock](https://github.com/naruttre-hub/ESS_Motion2350Pro/actions/runs/50486306584), [Sound + Servo mock](https://github.com/naruttre-hub/ESS_Motion2350Pro/actions/runs/50486306655) (SHA 395cbe0227bd60be8497aa33caf7f1a0e169e7d0). ผลฮาร์ดแวร์ของคำสั่งใหม่: ยังไม่ทดสอบ. ต้องตรวจ CI ของ commit ใหม่แยกต่างหากก่อนเผยแพร่.
+[Arduino Compile และ Black Line/Servo regression](https://github.com/naruttre-hub/ESS_Motion2350Pro/actions/runs/50491735552) และ [Sound/Servo regression](https://github.com/naruttre-hub/ESS_Motion2350Pro/actions/runs/50491735527) ผ่านทั้งสอง Workflow บน `0f1f4a2745d4b19f20ba4e9fd88cc9bcab62bb9f`
+
+ผู้ใช้งานยืนยันผลตรวจรับบนบอร์ดจริงครบ 16/16 รายการ เมื่อ 19 ธันวาคม 2026 ([บันทึกผล](https://github.com/naruttre-hub/ESS_Motion2350Pro/pull/19#issuecomment-7868150806)); ZIP ที่ส่งทดสอบอ้างอิง `0f1f4a2745d4b19f20ba4e9fd88cc9bcab62bb9f` (ไม่ได้ตรวจ hash ของไฟล์ติดตั้งจริงแยกต่างหาก)
+
+ผลตรวจรับไม่ใช่การรับรองความปลอดภัยทางไฟฟ้าในทุกกรณี

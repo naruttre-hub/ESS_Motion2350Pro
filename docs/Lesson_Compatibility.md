@@ -55,7 +55,9 @@
 ## สถานะรับรอง
 ผล GitHub Actions สำหรับ Candidate `7c6bdde40016a8e4f5aff27c5f997b67c362e7ad`: Compile ทุก examples/lessons 29/29 และ Servo regression 6/6 ผ่าน ผู้ใช้งานยืนยันผลทดสอบ MG90S GP7, เสียง GP22 และตัวอย่าง Servo ร่วมกับเสียงเมื่อ 19 ธันวาคม 2026; การทดสอบมอเตอร์และเซนเซอร์บนฮาร์ดแวร์จริงทุกบทไม่ได้รับการยืนยันเพิ่มเติม
 
-## เพิ่มเติม v0.1.3 Candidate
+## เพิ่มเติม v0.1.3
 - examples/09 ใช้ API moveUntilBlack ที่รองรับ Trim; lessons/09 คงตัวอย่างระดับล่าง
 - examples/10 และ lessons/10 เปลี่ยนชื่อ helper เป็น moveUntilBlackLocal เพื่อไม่ชน API ใหม่; lessons/11 คง helper แบบไม่มีพารามิเตอร์
-- [คู่มือ Black Line & Drive Trim](Black_Line_Trim.md); การตรวจรับฮาร์ดแวร์ของคำสั่งใหม่ยังค้างอยู่
+- [คู่มือ Black Line & Drive Trim](Black_Line_Trim.md); ผู้ใช้งานยืนยันผลตรวจรับบนบอร์ดจริงครบ 16/16 รายการ เมื่อ 19 ธันวาคม 2026 ([บันทึกผล](https://github.com/naruttre-hub/ESS_Motion2350Pro/pull/19#issuecomment-7868150806)); ZIP ที่ส่งทดสอบอ้างอิง `0f1f4a2745d4b19f20ba4e9fd88cc9bcab62bb9f` (ไม่ได้ตรวจ hash ของไฟล์ติดตั้งจริงแยกต่างหาก)
+
+- [Arduino Compile และ Black Line/Servo regression](https://github.com/naruttre-hub/ESS_Motion2350Pro/actions/runs/50491735552) และ [Sound/Servo regression](https://github.com/naruttre-hub/ESS_Motion2350Pro/actions/runs/50491735527) ผ่านทั้งสอง Workflow บน `0f1f4a2745d4b19f20ba4e9fd88cc9bcab62bb9f`
