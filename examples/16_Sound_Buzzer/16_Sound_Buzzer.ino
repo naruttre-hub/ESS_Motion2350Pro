@@ -1,6 +1,6 @@
 #include <ESS_Motion2350Pro.h>
 
-// Onboard buzzer on GP22. Enable the physical buzzer mute switch.
+// Onboard buzzer on GP22. Set the physical switch to enable the buzzer.
 // GP20 plays a success signal; GP21 plays a warning.
 // No motor movement.
 void setup() {
