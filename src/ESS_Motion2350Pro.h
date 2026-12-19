@@ -24,6 +24,11 @@ void waitSW_20();
 void waitSW_21();
 int lineReadLeft();
 int lineReadRight();
+// Black-line stop: GP26/GP27, ADC 12-bit, black on either side.
+void lineSetThreshold(int leftThreshold, int rightThreshold);
+void lineSetBlackHigh(bool on);
+bool moveUntilBlack(int leftSpeed, int rightSpeed);
+bool moveUntilBlack(int leftSpeed, int rightSpeed, uint32_t timeoutMs);
 void servoAttach(int pin);
 // Attach with a defined first position (degrees, clamped to 0–180).
 void servoAttach(int pin, int initialAngle);

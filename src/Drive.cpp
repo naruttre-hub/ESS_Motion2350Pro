@@ -94,3 +94,10 @@ void turnLeft_time(int speed, int time_ms) { timedDirection(speed, -1, 1, time_m
 void turnRight_time(int speed, int time_ms) { timedDirection(speed, 1, -1, time_ms); }
 void pivotLeft_time(int speed, int time_ms) { timedDirection(speed, 0, 1, time_ms); }
 void pivotRight_time(int speed, int time_ms) { timedDirection(speed, 1, 0, time_ms); }
+
+// Internal: only the black-line movement explicitly applies per-side trim.
+namespace ess_detail {
+void driveForwardTrimmed(int leftSpeed, int rightSpeed) {
+  drive(forwardPower(leftSpeed, leftTrim), forwardPower(rightSpeed, rightTrim));
+}
+}

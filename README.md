@@ -41,6 +41,20 @@ void loop() {
 
 ในบท 05 ให้วัดค่าพื้นขาว/ดำของ GP26 และ GP27 เพื่อกำหนด threshold แยกซ้าย/ขวา ก่อนนำไปใช้ในบท 09–11 โดยบท 10–11 จะไม่เริ่มขับเคลื่อนหาก threshold ยังเป็น -1.
 
+### เดินหน้าจนพบเส้นดำ (Black-line Trim Candidate)
+
+`moveUntilBlack(leftSpeed, rightSpeed)` เป็นข้อยกเว้นเฉพาะคำสั่งใหม่: ใช้ Trim แยกฝั่งแม้รับความเร็วสองค่า ส่วน `moveForward(leftSpeed, rightSpeed)` และคำสั่งเดิมยังไม่ใช้ Trim ตามมาตรฐานเดิม
+
+- เรียก `motionBegin()` ก่อนใช้งาน (ADC 12 บิต GP26/GP27)
+- `lineSetThreshold(left, right)` ตั้งเกณฑ์ 0–4095; ค่าไม่ถูกต้องจะยกเลิกการปรับเทียบ
+- `lineSetBlackHigh(false)` ใช้เมื่อพื้นดำมีค่าต่ำกว่า (ค่าเริ่มต้น); true เมื่อพื้นดำมีค่าสูงกว่า
+- `moveUntilBlack(100, 100)` หยุดเมื่อพบสีดำด้านใดด้านหนึ่ง หรือครบ 3000 ms; คืน true เมื่อพบเส้น
+- `moveUntilBlack(100, 100, 5000)` กำหนด timeout เองเป็น ms; ค่า 0 ไม่อนุญาตให้วิ่ง
+- `setDriveTrim(-10, 5)` ให้กำลัง 90/105 เมื่อสั่ง 100/100; จำกัด 0–255 และไม่เพิ่มกำลังให้ฝั่งที่สั่ง 0 หรือต่ำกว่า
+- หาก Sketch เดิมมีฟังก์ชันชื่อเดียวกันและพารามิเตอร์สองตัว ให้ลบหรือเปลี่ยนชื่อฟังก์ชันเดิมก่อนใช้ API ใหม่
+- ดู examples/09_Stop_Black_Line; lessons/09_Stop_Black_Line ยังคงเป็นแบบฝึกเขียนโดยตรง
+- ทดสอบ mock: `g++ -std=c++11 -Wall -Wextra -Itests/black_line_stubs -Itests/servo_hotfix_stubs -Isrc tests/check_black_line_trim.cpp src/Drive.cpp src/BlackLine.cpp -o /tmp/black_line_test && /tmp/black_line_test`
+
 ## Servo — การตีลูกบาศก์ (MG90S, GP7)
 
 รุ่น 0.1.2 ปรับ examples 07, 08, 10 และ lessons 07, 08, 11 ให้ส่งพัลส์เฉพาะขณะทำภารกิจ: รอกดปุ่ม GP20 โดย GP7 เป็น LOW → Attach ที่ 150° → รอ 700 ms → 45° รอ 500 ms → กลับ 150° รอ 700 ms → Detach และ GP7 เป็น LOW
