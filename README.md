@@ -84,4 +84,10 @@ void loop() {
 
 ทะเบียน API เป็นแผนการออกแบบสำหรับรุ่นถัดไป ไม่ได้หมายความว่าทุกรูปแบบมี implementation ในรุ่น 0.1.2 แล้ว ให้ยึด declaration ใน header และซอร์สที่เผยแพร่เป็นรายการคำสั่งที่ใช้งานได้จริง
 
-## ผลตรวจรับ v0.1.2\n\n- ผู้ใช้งานยืนยัน Servo Hotfix, Buzzer GP22 และ Servo ร่วมกับเสียงบนบอร์ดจริง (19 ธันวาคม 2026)\n- Candidate ที่ทดสอบ: `7c6bdde40016a8e4f5aff27c5f997b67c362e7ad`\n- [Compile ตัวอย่างและบทเรียน 29/29 และ Servo mock 6/6](https://github.com/naruttre-hub/ESS_Motion2350Pro/actions/runs/50481159196)\n- [ทดสอบตรรกะเสียงและลำดับ Servo ร่วมกับเสียง](https://github.com/naruttre-hub/ESS_Motion2350Pro/actions/runs/50481159245)\n- ยังไม่ได้ทดสอบฮาร์ดแวร์ทุกระบบและทุกกลไกพร้อมกัน; รุ่นนี้ไม่ใช่ระบบตัดไฟหรือป้องกัน Stall/กระแสเกิน
+## ผลตรวจรับ v0.1.2
+
+- ผู้ใช้งานยืนยัน Servo Hotfix, Buzzer GP22 และ Servo ร่วมกับเสียงบนบอร์ดจริง (19 ธันวาคม 2026)
+- Candidate ที่ทดสอบ: `7c6bdde40016a8e4f5aff27c5f997b67c362e7ad`
+- [Compile ตัวอย่างและบทเรียน 29/29 และ Servo mock 6/6](https://github.com/naruttre-hub/ESS_Motion2350Pro/actions/runs/50481159196)
+- [ทดสอบตรรกะเสียงและลำดับ Servo ร่วมกับเสียง](https://github.com/naruttre-hub/ESS_Motion2350Pro/actions/runs/50481159245)
+- ยังไม่ได้ทดสอบฮาร์ดแวร์ทุกระบบและทุกกลไกพร้อมกัน; รุ่นนี้ไม่ใช่ระบบตัดไฟหรือป้องกัน Stall/กระแสเกิน
