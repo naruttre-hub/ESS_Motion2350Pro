@@ -1,0 +1,23 @@
+name: Test Sound and Buzzer API
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simulated-buzzer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test sound timing and state
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror -Itests/sound_stubs -Isrc src/Sound.cpp tests/check_sound.cpp -o /tmp/ess-check-sound
+          /tmp/ess-check-sound
+      - name: Test sound sequencing with Servo Hotfix
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror -Itests/servo_sound_stubs -Itests/servo_hotfix_stubs -Isrc -I. src/Board.cpp src/Drive.cpp src/Sound.cpp tests/check_servo_sound.cpp -o /tmp/ess-check-servo-sound
+          /tmp/ess-check-servo-sound

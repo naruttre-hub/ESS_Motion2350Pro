@@ -51,6 +51,30 @@ void loop() {
 - มุม 45–150° เป็นค่าของกลไกตัวอย่าง ไม่ใช่ช่วงปลอดภัยสำหรับ Servo ทุกตัว ตรวจไฟเลี้ยงและปรับเทียบโดยถอดแขนก่อน หยุดทันทีหากร้อนผิดปกติ ไม่หมุน หรือมีเสียงคราง
 - ผลทดสอบบนบอร์ดจริงของโค้ดตรง Servo.h เป็นหลักฐานเบื้องต้นเท่านั้น; ยังต้องตรวจรับตัวอย่างและไลบรารี Hotfix บนฮาร์ดแวร์จริง รวมถึงแรงดันกระชาก กระแส และอุณหภูมิ
 
+## Sound & Buzzer (GP22)
+
+Candidate นี้เพิ่มหมวดเสียง 18 รูปแบบจาก v0.2.0; ไม่เปลี่ยน Source Code ของ Servo, Motor, Button หรือ Analog และไม่เปลี่ยนตัวอย่าง Servo เดิม
+
+```cpp
+#include <ESS_Motion2350Pro.h>
+
+void setup() {
+  motionBegin();
+  soundStart();
+}
+void loop() {
+  waitSW_20();
+  soundOK();
+}
+```
+
+- `beep()` หรือ `beep(1000, 200)` เล่นเสียงแล้วหยุด; `soundStart()`, `soundFinish()`, `soundWarning()`, `soundError()`, `soundClick()`, `soundOK()` เป็นเสียงสำเร็จรูป
+- `buzzerTone(hz)` ส่งเสียงต่อเนื่องจนสั่ง `buzzerOff()`; คำสั่งเสียงแบบมีระยะเวลาเป็น blocking
+- ทดสอบเสียงโดยเปิดสวิตช์ Buzzer บนบอร์ด ใช้ตัวอย่าง [16_Sound_Buzzer](examples/16_Sound_Buzzer) โดยถอด Servo ออกก่อน
+- ตัวอย่างเสริม [07_Servo_With_Sound](examples/07_Servo_With_Sound) เล่นเสียงก่อน Attach และหลัง Detach เท่านั้น ไม่เปลี่ยนระยะเวลาทำงาน Servo 700/500/700 ms
+- ยังต้องทดสอบฮาร์ดแวร์จริง โดยเฉพาะการใช้ทรัพยากรของ `tone()` ร่วมกับ Servo และมอเตอร์; ผลจำลองไม่รับประกันความปลอดภัยทางไฟฟ้า
+- [คู่มือคำสั่งเสียงทั้ง 18 รูปแบบ](docs/Sound_Buzzer.md)
+
 ## สถานะ API
 
 - [Header ที่ประกาศ API ของรุ่น 0.1.2](src/ESS_Motion2350Pro.h)

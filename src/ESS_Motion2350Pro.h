@@ -30,3 +30,23 @@ void servoAttach(int pin, int initialAngle);
 void servoWrite(int pin, int angle);
 void servoDetach(int pin);
 bool servoAttached(int pin);
+
+// Sound & Buzzer (onboard GP22). Timed calls are blocking.
+void beep();
+void beep(uint32_t hz, uint32_t ms);
+void buzzerOn();
+void buzzerOff();
+void buzzerTone(uint32_t hz);
+void buzzerTone(uint32_t hz, uint32_t ms);
+void buzzerSetFrequency(uint32_t hz);
+int buzzerFrequency();
+bool buzzerIsActive();
+void soundClick();
+void soundOK();
+void soundError();
+void soundStart();
+void soundFinish();
+void soundWarning();
+void soundNote(uint32_t hz, uint32_t ms);
+void soundRest(uint32_t ms);
+void soundRepeat(uint32_t hz, uint32_t onMs, uint32_t offMs, int count);
