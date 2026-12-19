@@ -1,11 +1,19 @@
-# 0.1.2 — Servo Safety Hotfix + Sound Candidate
+# 0.1.3 — Black Line & Drive Trim (Candidate, unreleased)
+
+- เพิ่ม moveUntilBlack(leftSpeed, rightSpeed) และ overload กำหนด timeout; ใช้ Drive Trim แยกฝั่งโดยไม่เปลี่ยนคำสั่งเดินหน้าเดิม
+- เพิ่ม lineSetThreshold และ lineSetBlackHigh; ค่าเริ่มต้นพื้นดำต่ำกว่าพื้นขาว; หยุดเมื่อพบดำด้านใดด้านหนึ่งหรือหมดเวลา
+- ปรับ examples/09 และเปลี่ยนชื่อฟังก์ชันเฉพาะที่ชนกับ API ใหม่ในบท 10; คงบทเรียนเขียนเองและโค้ด Servo/Sound เดิม
+- Candidate ก่อนรวมเอกสารผ่าน Arduino compile, Black Line mock, Servo mock และ Sound mock; ต้องตรวจ CI ของ commit ใหม่และยังไม่ได้ทดสอบ Black Line บนฮาร์ดแวร์จริง
+
+# 0.1.2 — Servo Safety Hotfix + Sound (2026-12-19)
 
 - เพิ่ม overload servoAttach(pin, initialAngle) ให้กำหนดตำแหน่งแรกโดยตรง โดยคง signature เดิมไว้
 - servoDetach() ตั้งขาสัญญาณ LOW หลังหยุดพัลส์; ไม่ตัดไฟ Servo
 - ตัวอย่างตีลูกบาศก์ทั้งหมด: Ready 150°, Kick 45°, กลับ 150°, Detach; ไม่ส่งพัลส์ระหว่างรอ
-- เพิ่มการทดสอบจำลองลำดับพัลส์และการปิดสัญญาณ; ต้องทดสอบฮาร์ดแวร์จริงก่อนรับรอง
+- เพิ่มการทดสอบจำลองลำดับพัลส์และการปิดสัญญาณ; ผ่านการทดสอบจำลอง 6/6
 - เพิ่มหมวด Sound & Buzzer จำนวน 18 รูปแบบจาก v0.2.0 (GP22) โดยแยก Source Code เป็น Sound.cpp; ไม่เปลี่ยน Servo Hotfix ที่ทดสอบผ่านแล้ว
-- เพิ่มตัวอย่างเสียงแยกและตัวอย่าง Servo ร่วมกับเสียงแบบไม่ทับช่วง Attach; ยังต้องทดสอบจริง
+- เพิ่มตัวอย่างเสียงแยกและตัวอย่าง Servo ร่วมกับเสียงแบบไม่ทับช่วง Attach; ผู้ใช้งานยืนยันผ่านบอร์ดจริงทั้ง Servo, เสียง และตัวอย่างรวม
+- Compile Arduino ผ่าน 29/29 ตัวอย่างและบทเรียน และทดสอบเสียง/ลำดับ Servo ร่วมกับเสียงผ่านบน Candidate ที่ตรวจรับ
 - ยังไม่ยืนยันต้นเหตุที่ MG90S เสีย; ไม่ใช่ระบบป้องกัน Stall หรือกระแสเกิน
 
 # 0.1.1

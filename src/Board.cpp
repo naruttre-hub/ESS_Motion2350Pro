@@ -28,7 +28,7 @@ void motionBegin() {
   analogReadResolution(12);
 }
 
-const char* motionVersion() { return "0.1.2"; }
+const char* motionVersion() { return "0.1.3"; }
 void waitSW_20() { waitButton(20); }
 void waitSW_21() { waitButton(21); }
 int lineReadLeft() { return analogRead(26); }
