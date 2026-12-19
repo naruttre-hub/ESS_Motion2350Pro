@@ -13,7 +13,7 @@ for row in registry.splitlines():
         types = tuple(arg.strip().rsplit(" ", 1)[0] for arg in args.split(",") if arg.strip())
         assert (name, types) not in api, key
         api[name, types] = key
-assert len(api) == 575
+assert len(api) == 578
 files = sorted((ROOT / "lessons").glob("*/*.ino"))
 assert len(files) == 14
 print("| สเก็ตช์ | ฟังก์ชันที่ตรงกับทะเบียน | ชื่อตัวแปรตรงกับช่องขับ |")
