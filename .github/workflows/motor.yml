@@ -21,3 +21,7 @@ jobs:
           /tmp/ess-check-drive
           g++ -std=c++11 -Wall -Wextra -Werror -Itests/motor_stubs -Isrc src/Motor.cpp src/Drive.cpp src/Trim.cpp tests/safety_motor_shim.cpp tests/check_trim.cpp -o /tmp/ess-check-trim
           /tmp/ess-check-trim
+      - name: Test v0.1.3 black-line compatibility with real motor, ADC and safety modules
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror -Itests/black_line_integration_stubs -Itests/motor_stubs -Isrc src/Motor.cpp src/Drive.cpp src/Trim.cpp src/AnalogLine.cpp src/BlackLine.cpp src/Safety.cpp tests/check_black_line_integration.cpp -o /tmp/ess-check-black-line-integration
+          /tmp/ess-check-black-line-integration
