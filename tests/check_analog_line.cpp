@@ -100,7 +100,7 @@ int main() {
   lineSetThreshold(1000,2000); assert(!lineHasCalibration());
   lineSetHysteresis(0); raw[0]=1000; raw[1]=2001;
   assert(lineMask()==1);
-  lineSetThreshold(-1,0); assert(lineThresholdLeft()==1000);
+  lineSetThreshold(-1,0); assert(lineThresholdLeft()==-1 && lineThresholdRight()==-1 && !lineBlackAny());
   lineSetPins(27,26); assert(lineThresholdLeft()==-1 && lineReadLeft()==2001);
   adcSetResolution(8); assert(lineGetHysteresis()==0 && lineThresholdRight()==-1);
   drive(100,100); lineFollowStop(); assert(leftPower==0&&rightPower==0);
