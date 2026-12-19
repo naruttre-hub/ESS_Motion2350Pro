@@ -19,6 +19,11 @@ jobs:
       - name: Servo hotfix mock regression (6 sketches)
         run: python3 tests/check_servo_hotfix.py
 
+      - name: Black line drive trim mock regression
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Itests/black_line_stubs -Itests/servo_hotfix_stubs -Isrc tests/check_black_line_trim.cpp src/Drive.cpp src/BlackLine.cpp -o /tmp/black_line_test
+          /tmp/black_line_test
+
       - uses: arduino/setup-arduino-cli@v2
 
       - name: Install Arduino-Pico core and motor driver dependency
