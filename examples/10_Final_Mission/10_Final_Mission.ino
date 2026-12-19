@@ -40,7 +40,7 @@ bool isBlack(int pin, int threshold, bool blackIsLow) {
   return blackIsLow ? value <= threshold : value >= threshold;
 }
 
-bool moveUntilBlack(int leftSpeed, int rightSpeed) {
+bool moveUntilBlackLocal(int leftSpeed, int rightSpeed) {
   stopMotors();
   if (!calibrationReady()) return false;
   unsigned long start = millis();
@@ -68,7 +68,7 @@ void setup() {
 }
 void loop() {
   waitSW_20();
-  if (moveUntilBlack(100, 100)) {
+  if (moveUntilBlackLocal(100, 100)) {
     kickCube();
   }
   stopMotors();

@@ -1,3 +1,10 @@
+# 0.1.3 — Black Line & Drive Trim (Candidate, unreleased)
+
+- เพิ่ม moveUntilBlack(leftSpeed, rightSpeed) และ overload กำหนด timeout; ใช้ Drive Trim แยกฝั่งโดยไม่เปลี่ยนคำสั่งเดินหน้าเดิม
+- เพิ่ม lineSetThreshold และ lineSetBlackHigh; ค่าเริ่มต้นพื้นดำต่ำกว่าพื้นขาว; หยุดเมื่อพบดำด้านใดด้านหนึ่งหรือหมดเวลา
+- ปรับ examples/09 และเปลี่ยนชื่อฟังก์ชันเฉพาะที่ชนกับ API ใหม่ในบท 10; คงบทเรียนเขียนเองและโค้ด Servo/Sound เดิม
+- Candidate ก่อนรวมเอกสารผ่าน Arduino compile, Black Line mock, Servo mock และ Sound mock; ต้องตรวจ CI ของ commit ใหม่และยังไม่ได้ทดสอบ Black Line บนฮาร์ดแวร์จริง
+
 # 0.1.2 — Servo Safety Hotfix + Sound (2026-12-19)
 
 - เพิ่ม overload servoAttach(pin, initialAngle) ให้กำหนดตำแหน่งแรกโดยตรง โดยคง signature เดิมไว้
