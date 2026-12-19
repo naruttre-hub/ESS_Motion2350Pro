@@ -25,6 +25,8 @@ void waitSW_21();
 int lineReadLeft();
 int lineReadRight();
 void servoAttach(int pin);
+// Attach with a defined first position (degrees, clamped to 0–180).
+void servoAttach(int pin, int initialAngle);
 void servoWrite(int pin, int angle);
 void servoDetach(int pin);
 bool servoAttached(int pin);

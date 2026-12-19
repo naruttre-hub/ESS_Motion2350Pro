@@ -28,14 +28,30 @@ void motionBegin() {
   analogReadResolution(12);
 }
 
-const char* motionVersion() { return "0.1.1"; }
+const char* motionVersion() { return "0.1.2"; }
 void waitSW_20() { waitButton(20); }
 void waitSW_21() { waitButton(21); }
 int lineReadLeft() { return analogRead(26); }
 int lineReadRight() { return analogRead(27); }
 
 void servoAttach(int pin) {
-  if (validServoPin(pin) && !servos[pin].attached()) servos[pin].attach(pin, 1000, 2000);
+  if (!validServoPin(pin) || servos[pin].attached()) return;
+  servos[pin].attach(pin, 1000, 2000);
+  if (!servos[pin].attached()) {
+    pinMode(pin, OUTPUT);
+    digitalWrite(pin, LOW);
+  }
+}
+
+void servoAttach(int pin, int initialAngle) {
+  if (!validServoPin(pin) || servos[pin].attached()) return;
+  const int angle = constrain(initialAngle, 0, 180);
+  const int initialUs = 1000 + (1000 * angle + 90) / 180;
+  servos[pin].attach(pin, 1000, 2000, initialUs);
+  if (!servos[pin].attached()) {
+    pinMode(pin, OUTPUT);
+    digitalWrite(pin, LOW);
+  }
 }
 
 bool servoAttached(int pin) {
@@ -47,5 +63,8 @@ void servoWrite(int pin, int angle) {
 }
 
 void servoDetach(int pin) {
-  if (servoAttached(pin)) servos[pin].detach();
+  if (!servoAttached(pin)) return;
+  servos[pin].detach();
+  pinMode(pin, OUTPUT);
+  digitalWrite(pin, LOW);
 }

@@ -1,7 +1,7 @@
 # รายงานตรวจความเข้ากันได้ของบทเรียน ESS_Motion2350Pro
 
-ขอบเขตตรวจ: lessons 00–11, header สาธารณะรุ่น 0.1.0 และ implementation ใน src/
-วันที่ตรวจ: 17 ธันวาคม 2569
+ขอบเขตตรวจ: lessons 00–11, header สาธารณะรุ่น 0.1.2 และ implementation ใน src/
+วันที่ตรวจปรับปรุง: 19 ธันวาคม 2569
 
 ## หลักการตรวจ
 - บทเรียน 00–05 สอนพื้นฐาน Arduino และการสร้างความเข้าใจด้วยคำสั่งพื้นฐาน จึงไม่จำเป็นต้องเรียก API ของไลบรารีทุกบท
@@ -26,7 +26,7 @@
 | 08 Integrate | รวมมอเตอร์ ปุ่ม และ Servo | ตัวอย่างพื้นฐานระดับล่าง | ต้องเทียบกับ examples |
 | 09 Stop Black Line | อ่านเซนเซอร์และหยุดที่เส้นดำ | ตัวอย่างระดับล่าง; examples เป็นจุดเทียบ ESS API | ต้อง Compile ทั้งคู่และทดสอบจริง |
 | 10 Final Mission | เคลื่อนที่จนพบเส้นดำ | motionBegin, setDrive2WD, waitSW_20, lineReadLeft, lineReadRight, drive, stopMotors | ใช้ API ที่ประกาศใน header |
-| 11 Final Integrated Project | รวมปุ่ม มอเตอร์ เซนเซอร์ และ Servo | motionBegin, setDrive2WD, waitSW_20, lineReadLeft, lineReadRight, drive, stopMotors, servoAttach, servoWrite | ใช้ API ที่ประกาศใน header; มี Calibration guard และ Timeout |
+| 11 Final Integrated Project | รวมปุ่ม มอเตอร์ เซนเซอร์ และ Servo | motionBegin, setDrive2WD, waitSW_20, lineReadLeft, lineReadRight, drive, stopMotors, servoAttach, servoAttached, servoWrite, servoDetach | ใช้ API ที่ประกาศใน header; มี Calibration guard และ Timeout |
 
 ## ตรวจ API ของบท 10–11 กับ Header
 
@@ -39,7 +39,9 @@
 | lineReadRight | int lineReadRight() | อ่าน GP27 |
 | drive | void drive(int leftPower, int rightPower) | สั่งกำลังซ้าย/ขวา |
 | stopMotors | void stopMotors() | หยุดชุดขับ |
-| servoAttach | void servoAttach(int pin) | เริ่ม Servo |
+| servoAttach | void servoAttach(int pin), void servoAttach(int pin, int initialAngle) | เริ่ม Servo และกำหนดพัลส์แรกได้ |
+| servoAttached | bool servoAttached(int pin) | ตรวจการ Attach |
+| servoDetach | void servoDetach(int pin) | หยุดพัลส์และตั้ง LOW หลัง Attach |
 | servoWrite | void servoWrite(int pin, int angle) | สั่งมุม Servo |
 
 ## ประเด็นที่ต้องทดสอบ
@@ -47,7 +49,7 @@
 2. ยืนยันว่าไลบรารี Servo ที่มากับ Arduino-Pico Core ใช้ได้กับบอร์ดและเวอร์ชัน Core ที่ CI ติดตั้ง
 3. ทดสอบผัง M1 ซ้าย / M2 ขวา และทิศทางบวก/ลบบนบอร์ดจริง
 4. ทดสอบการหยุดมอเตอร์เมื่อพบเส้นและเมื่อ Timeout
-5. ทดสอบ Servo GP7 ที่มุม 45/135 องศา พร้อมตรวจแหล่งจ่ายไฟ
+5. ทดสอบ GP7 โดยไม่เสียบ Servo ก่อน; ตรวจช่วง 150→45→150 และ LOW หลัง Detach จากนั้นทดสอบไฟเลี้ยงและกลไกโดยถอดแขนก่อน
 6. วัดค่าเซนเซอร์บนพื้นจริงและยืนยัน threshold กับขั้วสัญญาณแยกซ้าย/ขวา
 
 ## สถานะรับรอง

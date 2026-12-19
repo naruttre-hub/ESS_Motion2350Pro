@@ -1,20 +1,32 @@
 #include <ESS_Motion2350Pro.h>
 
-const int readyAngle = 45;
-const int kickAngle = 135;
+// MG90S cube kicker: calibrate 45–150 degrees without the horn first.
+// Release only if the mechanism can safely rest without holding torque.
+const int servoPin = 7;
+const int readyAngle = 150;
+const int kickAngle = 45;
 
 void kickCube() {
-  servoWrite(7, kickAngle);
+  servoAttach(servoPin, readyAngle);
+  if (!servoAttached(servoPin)) {
+    pinMode(servoPin, OUTPUT);
+    digitalWrite(servoPin, LOW);
+    return;
+  }
+  servoWrite(servoPin, readyAngle);
+  delay(700);
+  servoWrite(servoPin, kickAngle);
   delay(500);
-  servoWrite(7, readyAngle);
-  delay(500);
+  servoWrite(servoPin, readyAngle);
+  delay(700);
+  servoDetach(servoPin); // Stops pulses and drives the signal LOW.
 }
 void setup() {
   motionBegin();  // เตรียมบอร์ดครั้งเดียว
   setDrive2WD(M1, M2);  // รถตัวอย่างใช้ล้อซ้ายและขวา
   stopMotors();
-  servoAttach(7);
-  servoWrite(7, readyAngle);
+  pinMode(servoPin, OUTPUT);
+  digitalWrite(servoPin, LOW); // No pulses while waiting.
 }
 void loop() {
   waitSW_20();

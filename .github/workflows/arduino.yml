@@ -16,6 +16,9 @@ jobs:
       - name: Check lesson and API registry structure
         run: python3 tests/check_lessons.py
 
+      - name: Servo hotfix mock regression (6 sketches)
+        run: python3 tests/check_servo_hotfix.py
+
       - uses: arduino/setup-arduino-cli@v2
 
       - name: Install Arduino-Pico core and motor driver dependency

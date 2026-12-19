@@ -9,7 +9,7 @@
   2. เคลื่อนที่ไปข้างหน้าด้วยความเร็วซ้าย/ขวาที่กำหนดแยกกัน
   3. ตรวจจับเส้นสีดำด้วยเซนเซอร์ GP26 และ GP27
   4. หยุดมอเตอร์เมื่อเซนเซอร์ข้างใดข้างหนึ่งพบเส้นดำ
-  5. สั่ง Servo GP7 ทำงานจาก 45 ไป 135 องศา แล้วกลับ 45 องศา
+  5. สั่ง Servo GP7 ทำงานจาก 150 ไป 45 องศา แล้วกลับ 150 องศา ก่อนหยุดส่งพัลส์
   6. หยุดมอเตอร์เสมอเมื่อจบภารกิจหรือเกิด Timeout
 
   ฮาร์ดแวร์:
@@ -55,9 +55,11 @@
   หากครบ travelTimeoutMs แล้วยังไม่พบเส้น ให้หยุดและคืนค่า false
 
   ขั้นตอนที่ 6 — สร้างฟังก์ชันทำงาน Servo
-  servoAttach(7) ใน setup()
-  servoWrite(7, 45) เพื่อกำหนดตำแหน่งพร้อม
-  เมื่อพบเส้นแล้วจึงสั่ง servoWrite(7, 135) และกลับ 45
+  ตั้ง GP7 เป็น LOW ใน setup() โดยยังไม่ Attach
+  เมื่อพบเส้นแล้วจึงเรียก servoAttach(7, 150) ตรวจ servoAttached(7)
+  รอ 700 ms → servoWrite(7, 45) รอ 500 ms → servoWrite(7, 150)
+  รอ 700 ms → servoDetach(7) เพื่อหยุดพัลส์และดึง GP7 เป็น LOW
+  ใช้เฉพาะเมื่อแขนสามารถพักได้โดยไม่ต้องคงแรงบิด
 
   ขั้นตอนที่ 7 — รวมลำดับใน loop()
   waitSW_20() -> moveUntilBlack() -> ทำงาน Servo เมื่อพบเส้น
@@ -70,6 +72,8 @@
   - ตรวจสอบว่าการพบเส้นทำให้มอเตอร์หยุด
   - ทดสอบกรณีไม่พบเส้นและยืนยันว่า Timeout ทำให้หยุด
   - ตรวจสอบแหล่งจ่าย Servo และกราวด์ร่วมตามข้อกำหนดอุปกรณ์
+  - ตรวจสัญญาณโดยถอด Servo ก่อน แล้วปรับเทียบช่วง 45–150 องศาโดยถอดแขน
+  - หากมีเสียงคราง ไม่หมุน หรือร้อนผิดปกติ ให้ตัดไฟทันที
 
   แบบฝึกหัด:
   A. เปลี่ยนความเร็วซ้ายและขวาให้เหมาะกับรถของตน
@@ -102,8 +106,8 @@ const int leftSpeed = 100;                 // ความเร็วฝั่�
 const int rightSpeed = 100;                // ความเร็วฝั่งขวา 0–255
 const unsigned long travelTimeoutMs = 3000UL;
 const int servoPin = 7;
-const int servoReadyAngle = 45;
-const int servoActionAngle = 135;
+const int servoReadyAngle = 150;
+const int servoActionAngle = 45;
 
 // 3) ตรวจสอบว่ากรอกค่าปรับเทียบแล้วหรือยัง
 bool calibrationReady() {
@@ -151,18 +155,27 @@ bool moveUntilBlack() {
 
 // 6) สั่งกลไก Servo ทำภารกิจแล้วกลับตำแหน่งพร้อม
 void performServoAction() {
+  servoAttach(servoPin, servoReadyAngle);
+  if (!servoAttached(servoPin)) {
+    pinMode(servoPin, OUTPUT);
+    digitalWrite(servoPin, LOW);
+    return;
+  }
+  servoWrite(servoPin, servoReadyAngle);
+  delay(700);
   servoWrite(servoPin, servoActionAngle);
   delay(500);
   servoWrite(servoPin, servoReadyAngle);
-  delay(500);
+  delay(700);
+  servoDetach(servoPin);
 }
 
 // 7) เตรียมอุปกรณ์ก่อนเริ่มทำงาน
 void setup() {
   motionBegin();                    // เตรียมปุ่ม GP20/GP21, ADC และหยุดมอเตอร์
   setDrive2WD(M1, M2);              // กำหนด M1 ซ้าย, M2 ขวา
-  servoAttach(servoPin);            // เริ่มใช้งาน Servo GP7
-  servoWrite(servoPin, servoReadyAngle);
+  pinMode(servoPin, OUTPUT);
+  digitalWrite(servoPin, LOW); // ไม่ส่งพัลส์ระหว่างรอ
 }
 
 // 8) ลำดับภารกิจหลัก
