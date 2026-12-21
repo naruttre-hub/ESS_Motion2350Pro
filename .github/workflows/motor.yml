@@ -25,3 +25,7 @@ jobs:
         run: |
           g++ -std=c++11 -Wall -Wextra -Werror -Itests/black_line_integration_stubs -Itests/motor_stubs -Isrc src/Motor.cpp src/Drive.cpp src/Trim.cpp src/AnalogLine.cpp src/BlackLine.cpp src/Safety.cpp tests/check_black_line_integration.cpp -o /tmp/ess-check-black-line-integration
           /tmp/ess-check-black-line-integration
+      - name: Test board-specific active brake and fault handling
+        run: |
+          g++ -std=c++11 -Wall -Wextra -Werror -DARDUINO_CYTRON_MOTION_2350_PRO -Itests/active_brake_stubs -Itests/black_line_integration_stubs -Itests/motor_stubs -Isrc src/Motor.cpp src/Drive.cpp src/Trim.cpp src/Safety.cpp src/Mecanum.cpp tests/check_active_brake.cpp -o /tmp/ess-check-active-brake
+          /tmp/ess-check-active-brake
