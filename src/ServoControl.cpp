@@ -97,7 +97,8 @@ void servoAttach(int pin) {
   servoAttach(pin, defaultMinUs, defaultMaxUs);
 }
 
-void servoAttach(int pin, int minUs, int maxUs) {
+namespace {
+void attachPosition(int pin, int minUs, int maxUs, int initialAngle) {
   if (!validPin(pin) || channels[pin].attached() ||
       !validPulseRange(minUs, maxUs) ||
       !ess_detail::claimPin(pin, ess_detail::PinOwner::Servo)) return;
@@ -106,7 +107,7 @@ void servoAttach(int pin, int minUs, int maxUs) {
   s.maxUs = maxUs;
   s.continuous = false;
   s.moving = false;
-  s.angle = logicalAngle(s, 90);
+  s.angle = logicalAngle(s, initialAngle);
   // Arduino-Pico supports an initial pulse in attach().
   const int initial = angleToUs(s, physicalAngle(s, s.angle));
   channels[pin].attach(pin, minUs, maxUs, initial);
@@ -114,6 +115,14 @@ void servoAttach(int pin, int minUs, int maxUs) {
     pinMode(pin, INPUT);
     ess_detail::releasePin(pin, ess_detail::PinOwner::Servo);
   }
+}
+} // namespace
+
+void servoAttach(int pin, int initialAngle) {
+  attachPosition(pin, defaultMinUs, defaultMaxUs, initialAngle);
+}
+void servoAttach(int pin, int minUs, int maxUs) {
+  attachPosition(pin, minUs, maxUs, 90);
 }
 
 bool servoAttached(int pin) {

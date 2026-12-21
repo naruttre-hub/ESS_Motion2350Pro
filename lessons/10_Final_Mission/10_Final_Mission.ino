@@ -19,7 +19,7 @@ bool isBlack(int value, int threshold, bool blackIsLow) {
   return blackIsLow ? value <= threshold : value >= threshold;
 }
 
-bool moveUntilBlack(int leftSpeed, int rightSpeed) {
+bool moveUntilBlackLocal(int leftSpeed, int rightSpeed) {
   stopMotors();
   if (!calibrationReady()) return false;
 
@@ -47,6 +47,6 @@ void setup() {
 
 void loop() {
   waitSW_20(); // ต้องกดและปล่อยปุ่ม GP20
-  moveUntilBlack(100, 100);
+  moveUntilBlackLocal(100, 100);
   stopMotors();
 }

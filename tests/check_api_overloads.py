@@ -5,13 +5,13 @@ import argparse
 import re
 from check_api_registry import ROOT, REGISTRY, ROW, DECL, signature, strip_comments, display
 
-EXPECTED = 483
-EXPECTED_NAMES = 469
+EXPECTED = 486
+EXPECTED_NAMES = 470
 EXPECTED_LEGACY = 25
 EXPECTED_OVERLOADS = {
     "ledBlink", "beep", "buzzerTone", "moveForward", "moveForward_time",
     "moveBackward", "moveBackward_time", "servoAttach", "inputWaitActive",
-    "inputWaitInactive", "uartWrite", "spiTransfer", "serialPrint", "serialPrintln",
+    "inputWaitInactive", "moveUntilBlack", "uartWrite", "spiTransfer", "serialPrint", "serialPrintln",
 }
 # Typical student expressions, not evaluated at runtime.
 EXPR = {
@@ -53,7 +53,7 @@ def main():
         errors.append("Unexpected signature/name count")
     if header != expected:
         errors.append("Registry/header mismatch")
-    if overloaded != EXPECTED_OVERLOADS or any(len(groups[n]) != 2 for n in overloaded):
+    if overloaded != EXPECTED_OVERLOADS or any(len(groups[n]) != (3 if n == 'servoAttach' else 2) for n in overloaded):
         errors.append("Unexpected overload set")
     # Return type alone cannot distinguish overloads.
     parameter_keys = Counter((sig[1], sig[2]) for _, sig in rows)

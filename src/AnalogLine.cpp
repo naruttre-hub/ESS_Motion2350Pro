@@ -245,7 +245,10 @@ void lineSetPins(int left,int right) {
 int lineReadLeft() { return adcRead(leftPin); }
 int lineReadRight() { return adcRead(rightPin); }
 void lineSetThreshold(int left,int right) {
-  if(left<0||right<0||left>maxValue()||right>maxValue()) return;
+  if(left<0||right<0||left>maxValue()||right>maxValue()) {
+    lineResetCalibration(); // v0.1.3 fail-closed: never retain stale thresholds.
+    return;
+  }
   thresholds[0]=left; thresholds[1]=right; calibrated=false;
   resetLineComparison();
 }

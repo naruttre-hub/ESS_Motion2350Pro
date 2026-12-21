@@ -101,6 +101,7 @@ void waitSW_20();
 void waitSW_21();
 // Position and continuous-rotation servos on GP0–GP7.
 void servoAttach(int pin);
+void servoAttach(int pin, int initialAngle);
 void servoAttach(int pin, int minUs, int maxUs);
 void servoDetach(int pin);
 void servoDetachAll();
@@ -225,6 +226,9 @@ void lineResetCalibration();
 bool lineHasCalibration();
 void lineFollowStep(int speed, float gain);
 void lineFollowStop();
+// v0.1.3 compatibility: per-side trim, bounded wait, stop on either sensor.
+bool moveUntilBlack(int leftSpeed, int rightSpeed);
+bool moveUntilBlack(int leftSpeed, int rightSpeed, uint32_t timeoutMs);
 
 // I2C, UART, SPI, USB Serial and Debug.
 void i2cBegin(int sda, int scl);

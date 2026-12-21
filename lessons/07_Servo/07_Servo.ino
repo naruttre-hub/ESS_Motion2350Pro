@@ -1,13 +1,27 @@
 #include <Servo.h>
 Servo myServo;
-const int readyAngle = 45;
-const int kickAngle = 135;
+// MG90S cube kicker: calibrate 45–150 degrees without the horn first.
+// Release only if the mechanism can safely rest without holding torque.
+const int servoPin = 7;
+const int readyAngle = 150;
+const int kickAngle = 45;
 
 void kickCube() {
+  myServo.attach(servoPin, 1000, 2000, 1000 + ((1000 * readyAngle + 90) / 180));
+  if (!myServo.attached()) {
+    pinMode(servoPin, OUTPUT);
+    digitalWrite(servoPin, LOW);
+    return;
+  }
+  myServo.write(readyAngle);
+  delay(700);
   myServo.write(kickAngle);
   delay(500);
   myServo.write(readyAngle);
-  delay(500);
+  delay(700);
+  myServo.detach();
+  pinMode(servoPin, OUTPUT);
+  digitalWrite(servoPin, LOW);
 }
 const int buttonPin = 20;
 
@@ -26,8 +40,8 @@ void waitSW_20() {
 
 void setup() {
   pinMode(buttonPin, INPUT_PULLUP);
-  myServo.attach(7);
-  myServo.write(readyAngle);
+  pinMode(servoPin, OUTPUT);
+  digitalWrite(servoPin, LOW); // No pulses while waiting.
 }
 void loop() {
   waitSW_20();
